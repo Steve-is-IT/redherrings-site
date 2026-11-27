@@ -79,7 +79,7 @@
     <h1>Download a free sample forensic lab</h1>
     <p>Real evidence, not a screenshot. One complete case, a Windows insider-threat USB exfiltration, with the raw artifacts and a student worksheet. Work the questions in the tools you already teach with. No account, no install, no email.</p>
     <div class="cta-row" style="margin-top:8px">
-      <a class="btn" href="/sample/LAB-insider-data-theft-via-usb-student-001.zip" download data-goatcounter-click="sample-download">Download the sample lab (ZIP, 680&nbsp;KB)</a>
+      <a class="btn" href="/sample/LAB-insider-data-theft-via-usb-student-001.zip" download data-goatcounter-click="sample-download">Download the sample lab (ZIP, 1.7&nbsp;MB)</a>
       <a class="btn ghost" href="/try.html">Or solve one in your browser</a>
     </div>
     <p class="note" style="margin-top:14px;font-size:14px">The disk image expands to 64&nbsp;MB. Everything is synthetic: no real personal data, safe to open on any machine.</p>
@@ -95,19 +95,19 @@
       </div>
       <div class="card">
         <h3>Registry hives</h3>
-        <p><code>NTUSER.DAT</code>, <code>SYSTEM</code> and <code>SOFTWARE</code>: USB device history, user activity and system configuration, for Registry Explorer or RegRipper.</p>
+        <p><code>NTUSER.DAT</code>, <code>UsrClass.dat</code>, <code>SYSTEM</code>, <code>SOFTWARE</code>, <code>SAM</code> and <code>SECURITY</code>: USB device history, user activity, accounts and system configuration, for Registry Explorer or RegRipper.</p>
       </div>
       <div class="card">
         <h3>Windows event logs</h3>
-        <p><code>Security.evtx</code> and <code>System.evtx</code> in native binary EVTX, for EvtxECmd, Event Viewer or your SIEM pipeline.</p>
+        <p><code>Security.evtx</code>, <code>System.evtx</code>, <code>Application.evtx</code> and the host's other channels, Defender's and Group Policy's included, in native binary EVTX, for EvtxECmd, Event Viewer or your SIEM pipeline.</p>
       </div>
       <div class="card">
         <h3>Execution and file-access artifacts</h3>
-        <p>Prefetch files, LNK shortcuts and a jump list: what ran on the machine and what was opened.</p>
+        <p>Prefetch files, SRUM, LNK shortcuts and jump lists: what ran on the machine and what was opened.</p>
       </div>
       <div class="card">
         <h3>A filesystem timeline</h3>
-        <p>An <code>$MFT</code> timeline CSV plus a full <code>HASH-MANIFEST</code> so you can verify every artifact is intact.</p>
+        <p><code>$MFT</code> and <code>$J</code> timeline CSVs plus a full <code>HASH-MANIFEST</code> so you can verify every artifact is intact.</p>
       </div>
       <div class="card">
         <h3>Worksheet</h3>
@@ -127,7 +127,7 @@
 
   <section>
     <h2>The catch: every student gets a different one</h2>
-    <p class="sub" style="max-width:68ch">This download is student 001. In a class, every student gets a different version of the same case: their own device serial, user, timestamps and hashes. In this case 14 of the 20 answers change from student to student, so a copied answer sheet earns under a third of the points. Each lab's key is checked against its own evidence before release, so it's correct for that student. Hand out one lab per learner and grade the class at once.</p>
+    <p class="sub" style="max-width:68ch">This download is student 001. In a class, every student gets a different version of the same case: their own device serial, user, timestamps and hashes. In this case 19 of the 20 answers change from student to student, so a copied answer sheet earns under a tenth of the points. Each lab's key is checked against its own evidence before release, so it's correct for that student. Hand out one lab per learner and grade the class at once.</p>
     <div class="cta-row" style="margin-top:18px">
       <a class="btn" href="/download.html" data-goatcounter-click="cta-trial-sample">Learn for free</a>
       <a class="btn ghost" href="/how.html">See how it works</a>
