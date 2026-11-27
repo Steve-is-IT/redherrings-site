@@ -28,6 +28,16 @@ fi
 git config commit.gpgsign false
 git config tag.gpgsign false
 
+# The same identity, unsigned, for every repository this session touches, including one
+# cloned after the session starts (the global config is the container's, rewritten at
+# each start with Claude's identity and signing key).
+if [ -n "$name" ] && [ -n "$email" ]; then
+  git config --global user.name "$name"
+  git config --global user.email "$email"
+fi
+git config --global commit.gpgsign false
+git config --global tag.gpgsign false
+
 # The stop hook compares against origin/<current branch> when that ref exists,
 # else origin/HEAD. Track main instead of the session branch.
 branch="$(git branch --show-current)"
