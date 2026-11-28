@@ -11,7 +11,7 @@
   --line:#cfd8e4; --line-2:#e3e9f1; --bg:#f3f6fa; --card:#ffffff; --card-2:#f8fafc;
   --radius:12px; --radius-lg:16px; --radius-sm:8px; --maxw:1080px;
   --sans:"Public Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-  --display:"Sora","Public Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --display:"Archivo","Public Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
   --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   --shadow-sm:0 1px 2px rgba(17,26,38,.06),0 1px 1px rgba(17,26,38,.04);
   --shadow-md:0 6px 20px rgba(17,26,38,.09);
@@ -28,7 +28,9 @@ html{scroll-behavior:smooth;scroll-padding-top:120px}
 body{margin:0;font-family:var(--sans);color:var(--ink);background:var(--bg);line-height:1.6;position:relative;isolation:isolate;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-feature-settings:"cv02","cv03","cv04","cv11"}
 a{color:var(--blue);text-decoration:none}
 h1,h2,h3,h4,.brand,.price .amt{font-family:var(--display)}
-h1{font-family:var(--display);font-weight:800;letter-spacing:-.03em}
+h1{font-family:var(--display);font-weight:800;letter-spacing:-.02em}
+h1,h2{font-stretch:112%}
+h3,h4{font-stretch:106%}
 /* Site-wide background: a clean wash at the top of every page (blue light
    from the top right, a faint warm note behind the hero copy). */
 body::before{content:"";position:absolute;left:0;right:0;top:0;height:760px;z-index:-1;pointer-events:none;
@@ -529,9 +531,9 @@ dialog.lightbox .lb-close:hover{background:rgba(255,255,255,.28)}
 /* ---- B: section head, a big statement that uses the full width, with the
         intro set beside it (not a narrow left-pinned column) ---- */
 .secthead{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:clamp(20px,4vw,56px);align-items:end;margin-bottom:clamp(30px,5vw,54px)}
-.secthead .opener{font-family:var(--display);font-size:clamp(28px,4.2vw,48px);font-weight:800;line-height:1.06;letter-spacing:-.035em;margin:0;text-wrap:balance;text-align:left}
+.secthead .opener{font-family:var(--display);font-size:clamp(26px,3.8vw,44px);font-weight:800;line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance;text-align:left}
 /* The homepage section titles that are not .opener heads still read as section heros, so keep them on the same mono face. */
-#how-h,#cases-h,#dl-h,#pricing-h,#faq-h,#cta-h{font-family:var(--display);font-weight:800;letter-spacing:-.03em}
+#how-h,#cases-h,#dl-h,#pricing-h,#faq-h,#cta-h{font-family:var(--display);font-weight:800;letter-spacing:-.02em}
 .secthead .opener em{font-style:normal;color:var(--accent)}
 .secthead .osub{color:var(--muted);font-size:clamp(16px,1.6vw,18.5px);line-height:1.6;margin:0 0 5px}
 .secthead.center{grid-template-columns:1fr;justify-items:center;text-align:center}
@@ -900,7 +902,7 @@ main :is(p,li,td,dd,blockquote,figcaption,.crumb,.dl-trust > div,.dl-it) a:not(.
 .hero-home .hero-copy{max-width:880px;margin:0 auto}
 .hero-home .hh-eyebrow{display:inline-flex;align-items:center;gap:10px;margin:0 0 24px;padding:6px 14px 6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card);box-shadow:var(--shadow-sm);font-family:var(--mono);font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .hero-home .hh-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 18%,transparent)}
-.hero-home h1{font-family:var(--display);font-weight:800;font-size:clamp(38px,4.5vw,62px);line-height:1.05;letter-spacing:-.035em;margin:0 0 24px;color:var(--ink)}
+.hero-home h1{font-family:var(--display);font-weight:800;font-size:clamp(34px,4.1vw,56px);line-height:1.06;letter-spacing:-.02em;margin:0 0 24px;color:var(--ink)}
 .hero-home .hh-line{display:block;text-wrap:balance}
 .hero-home .hh-accent{color:var(--accent)}
 .hero-home p.lede{font-size:clamp(17px,1.4vw,19.5px);line-height:1.6;color:var(--muted);max-width:38em;margin:0 auto 34px}
@@ -915,7 +917,7 @@ main :is(p,li,td,dd,blockquote,figcaption,.crumb,.dl-trust > div,.dl-it) a:not(.
 body.home::after{-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.75) 0,transparent 26%,transparent 74%,rgba(0,0,0,.75) 100%),linear-gradient(180deg,#000 0,#000 50%,transparent 100%);mask-image:linear-gradient(90deg,rgba(0,0,0,.75) 0,transparent 26%,transparent 74%,rgba(0,0,0,.75) 100%),linear-gradient(180deg,#000 0,#000 50%,transparent 100%)}
 @media (max-width:900px){
   .hero-home{padding:32px 0 48px}
-  .hero-home h1{font-size:clamp(32px,8.6vw,46px);margin-bottom:18px}
+  .hero-home h1{font-size:clamp(29px,7.8vw,42px);margin-bottom:18px}
   .hero-home p.lede{text-align:center;margin:0 auto 26px}
   .hero-home .hero-cta .btn{flex:1 1 200px;justify-content:center}
   .hero-home .hh-eyebrow{font-size:10.5px;letter-spacing:.06em}

@@ -24,7 +24,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 BLOG = os.path.join(ROOT, "blog")
 OUT = os.path.join(ROOT, "img", "og", "blog")
 BASE_URL = "https://redherrings.app"
-VERSION = "2"  # bump to force new file names for every card
+VERSION = "3"  # bump to force new file names for every card (3: Archivo headlines)
 
 
 def _load(name, file):
@@ -59,7 +59,7 @@ def card_html(title, cat_label, accent, base, glyph):
     t = html.escape(title)
     size = 64 if len(title) <= 60 else 56 if len(title) <= 80 else 50
     return f"""<!doctype html><html><head><meta charset="utf-8">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@700;800&family=Public+Sans:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,700..800&family=Public+Sans:wght@500;600&display=swap">
 <style>
 *{{box-sizing:border-box;margin:0}}
 html,body{{width:1200px;height:630px;overflow:hidden}}
@@ -74,7 +74,7 @@ body{{font-family:'Public Sans',system-ui,sans-serif;color:#fff;position:relativ
 .bar{{position:absolute;left:0;top:0;right:0;height:8px;background:#d62b2b}}
 .chip{{display:inline-block;margin-top:50px;align-self:flex-start;background:{accent};color:#fff;
   font:600 20px/1 'Public Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:10px 16px;border-radius:999px}}
-h1{{margin-top:26px;font:800 {size}px/1.1 'Sora',sans-serif;letter-spacing:-.02em;max-width:930px;
+h1{{margin-top:26px;font:800 {size}px/1.1 'Archivo',sans-serif;font-stretch:112%;letter-spacing:-.01em;max-width:930px;
   display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}}
 .foot{{margin-top:auto;font:500 22px/1 'Public Sans',sans-serif;color:#ffffffb3}}
 .foot b{{color:#fff;font-weight:600}}

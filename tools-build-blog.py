@@ -152,7 +152,7 @@ TAIL = _src.split("</footer>", 1)[1]  # goatcounter + theme.js + </body></html>
 FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com">'
          '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
          '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?'
-         'family=Sora:wght@500;600;700;800&family=Public+Sans:wght@400;500;600;700'
+         'family=Archivo:wdth,wght@100..125,500..900&family=Public+Sans:wght@400;500;600;700'
          '&family=JetBrains+Mono:wght@400;600;800&display=swap">')
 ICON = ('<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 '
         'viewBox=%270 0 64 64%27%3E%3Cpath fill=%27%23E5382F%27 d=%27M6 32c9-11 20-16 30-16 4 0 8 3 12 9 '

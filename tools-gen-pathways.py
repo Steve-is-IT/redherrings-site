@@ -158,13 +158,13 @@ TEMPLATE = '''<!doctype html>
 <meta property="og:title" content="Learning Pathways | Red Herrings">
 <meta property="og:description" content="Ordered, case-by-case curricula across Digital Forensics and Incident Response: certification prep and role paths.">
 <meta property="og:url" content="https://redherrings.app/pathways.html">
-<meta property="og:image" content="https://redherrings.app/img/og/home-f129ee30.png">
+<meta property="og:image" content="https://redherrings.app/img/og/home-ef241291.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Red Herrings: randomized digital forensics and incident-response labs for the classroom.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://redherrings.app/img/og/home-f129ee30.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;800&display=swap">
+<meta name="twitter:image" content="https://redherrings.app/img/og/home-ef241291.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="site.css">
 </head>
 <body>
@@ -285,7 +285,7 @@ FAVICON = ("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 vie
            "fill=%27%23E5382F%27 d=%27M6 32c9-11 20-16 30-16 4 0 8 3 12 9 3-3 8.5-9.5 14.25-13.25C58.38 18.12 55.69 "
            "25.81 54.44 32c1.25 6.19 3.94 13.87 7.81 20.25C56.5 48.5 51 42 48 39c-4 6-8 9-12 9-10 0-21-5-30-16z%27/%3E%3C/svg%3E")
 FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
-         '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;800&display=swap">')
+         '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;800&display=swap">')
 
 TRACK_CHIP = {"foundations": ("trk-foundations", "Foundations"),
               "windows-forensics": ("trk-windows", "Windows Forensics"),
@@ -645,14 +645,14 @@ PAGE_TEMPLATE = '''<!doctype html>
 <meta property="og:title" content="{og_title}">
 <meta property="og:description" content="{desc}">
 <meta property="og:url" content="{url}">
-<meta property="og:image" content="https://redherrings.app/img/og/home-f129ee30.png">
+<meta property="og:image" content="https://redherrings.app/img/og/home-ef241291.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="{og_alt}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{og_title}">
 <meta name="twitter:description" content="{desc}">
-<meta name="twitter:image" content="https://redherrings.app/img/og/home-f129ee30.png">
+<meta name="twitter:image" content="https://redherrings.app/img/og/home-ef241291.png">
 <meta name="twitter:image:alt" content="{og_alt}">
 {fonts}
 <link rel="stylesheet" href="/site.css">
