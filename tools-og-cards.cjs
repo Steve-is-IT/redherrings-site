@@ -24,9 +24,9 @@ const BASE_CSS = `
 body{font-family:"Public Sans",-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#111a26;background:#f3f6fa;position:relative;-webkit-font-smoothing:antialiased}
 .wash{position:absolute;inset:0;background:radial-gradient(900px 420px at 85% -10%,rgba(31,95,191,.14),transparent 60%),radial-gradient(700px 380px at -5% 110%,rgba(212,42,42,.10),transparent 60%)}
 .card{position:absolute;inset:0;padding:40px 0 0 68px;display:grid;grid-template-columns:560px 1fr;gap:36px}
-.brand{display:flex;align-items:center;gap:14px;font-family:"Archivo",sans-serif;font-weight:700;font-size:30px;letter-spacing:-.01em}
+.brand{display:flex;align-items:center;gap:16px;font-family:"JetBrains Mono",monospace;font-weight:800;font-size:27px;letter-spacing:.02em}
 .kick{margin-top:28px;font-family:"JetBrains Mono",Menlo,Consolas,monospace;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:#d42a2a;font-weight:600}
-h1{margin-top:10px;font-family:"JetBrains Mono",Menlo,Consolas,monospace;font-weight:800;font-size:43px;line-height:1.14;letter-spacing:-.02em}
+h1{margin-top:10px;font-family:"Archivo",sans-serif;font-stretch:112%;font-weight:800;font-size:46px;line-height:1.08;letter-spacing:-.02em}
 h1 em{font-style:normal;color:#d42a2a}
 .lede{margin-top:16px;font-size:22px;line-height:1.4;color:#3e4a5a;max-width:510px}
 .url{position:absolute;left:68px;bottom:34px;font-family:"Archivo",sans-serif;font-weight:700;font-size:20px}
@@ -47,9 +47,9 @@ const shot = (img) =>
 
 const CARDS = {
   home: [
-    `<div class="kick">Digital Forensics &amp; Incident Response</div>` +
-    `<h1>Investigate real evidence, and build the DFIR skills to show for it.</h1>` +
-    `<p class="lede">Disk, memory, network, mobile, cloud and log evidence in their native formats, worked in the real industry tools.</p>` +
+    `<div class="kick">Digital forensics and incident response labs</div>` +
+    `<h1>Teach and train on real evidence. <em>Not screenshots of it.</em></h1>` +
+    `<p class="lede">Disk and memory images, packet captures, phone extractions, cloud logs and EDR exports that open in Autopsy, Volatility and Wireshark.</p>` +
     `<div class="badges"><span class="badge">Forensics &amp; incident response</span>` +
     `<span class="badge red">GIAC &amp; MITRE pathways</span></div>`,
     shot("og-home-cases.jpg"),
@@ -60,7 +60,7 @@ const CARDS = {
     `<h1>Dozens of cases, one per student.</h1>` +
     `<p class="lede">First Look triage to Marquee capstone, in forensics and incident response, with cert-prep tracks and MITRE ATT&amp;CK mapping.</p>` +
     `<div class="badges"><span class="badge">First Look cases free</span>` +
-    `<span class="badge">Windows &middot; macOS &middot; Linux</span></div>`,
+    `<span class="badge">Windows &middot; Linux</span></div>`,
     shot("slides/slide-case.jpg"),
     ["cases.html", "tools-gen-cases.py"],
   ],
@@ -69,7 +69,7 @@ const CARDS = {
     `<h1>Runs air-gapped, in a SOC or a secure facility.</h1>` +
     `<p class="lede">Generated and graded entirely on your own machines, with no account, cloud or network connection, so nothing ever leaves your environment.</p>` +
     `<div class="badges"><span class="badge red">No internet required</span>` +
-    `<span class="badge">Windows &middot; macOS &middot; Linux</span></div>`,
+    `<span class="badge">Windows &middot; Linux</span></div>`,
     shot("slides/slide-generate.jpg"),
     ["download.html", "tools-gen-download.py"],
   ],
@@ -88,10 +88,11 @@ const CARDS = {
 const pageHtml = (left, right) =>
   `<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="${FONTS}">` +
   `<style>${BASE_CSS}</style></head><body><div class="wash"></div><div class="card">` +
-  `<div><div class="brand">${MARK}<span>Red Herrings</span></div>${left}</div>${right}</div>` +
+  `<div><div class="brand">${MARK}<span>RED HERRINGS</span></div>${left}</div>${right}</div>` +
   `<div class="url">redherrings.app</div><div class="bottom"></div></body></html>`;
 
-const REF = /https:\/\/redherrings\.app\/img\/(?:og[^"\s]*\.png)/g;
+// A page's link-preview card. Blog cards (img/og/blog/) are tools-gen-blog-og.py's: leave them.
+const REF = /https:\/\/redherrings\.app\/img\/og(?!\/blog\/)[^"\s]*\.png/g;
 
 function walk(dir, out) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {

@@ -24,7 +24,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 BLOG = os.path.join(ROOT, "blog")
 OUT = os.path.join(ROOT, "img", "og", "blog")
 BASE_URL = "https://redherrings.app"
-VERSION = "3"  # bump to force new file names for every card (3: Archivo headlines)
+VERSION = "4"  # bump to force new file names for every card (4: the lockup's wordmark in JetBrains Mono)
 
 
 def _load(name, file):
@@ -59,7 +59,7 @@ def card_html(title, cat_label, accent, base, glyph):
     t = html.escape(title)
     size = 64 if len(title) <= 60 else 56 if len(title) <= 80 else 50
     return f"""<!doctype html><html><head><meta charset="utf-8">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,700..800&family=Public+Sans:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,700..800&family=Public+Sans:wght@500;600&family=JetBrains+Mono:wght@800&display=swap">
 <style>
 *{{box-sizing:border-box;margin:0}}
 html,body{{width:1200px;height:630px;overflow:hidden}}

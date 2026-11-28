@@ -7,8 +7,9 @@ body{font-family:var(--sans);color:var(--ink);font-size:9.2pt;line-height:1.42;-
 .page{width:8.5in;height:11in;position:relative;overflow:hidden;page-break-after:always;padding:.55in .6in .6in}
 .page:last-child{page-break-after:auto}
 .top{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid var(--navy);padding-bottom:8px;margin-bottom:14px}
-.brand{display:flex;align-items:center;gap:7px;font-family:var(--display);font-weight:800;font-size:12.5pt;letter-spacing:-.02em}
-.brand img{width:22px;height:22px}
+/* the lockup the site and the app use: the mark, then RED HERRINGS in JetBrains Mono ExtraBold */
+.brand{display:flex;align-items:center;gap:.59em;font-family:var(--mono);font-weight:800;font-size:10pt;letter-spacing:.02em}
+.brand img{height:1.98em;width:auto}
 .kick{font-family:var(--mono);font-size:7.6pt;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:500}
 h1{font-family:var(--display);font-weight:800;font-size:20pt;letter-spacing:-.02em;line-height:1.1;margin:0 0 4px}
 h2{font-family:var(--display);font-weight:700;font-size:11pt;letter-spacing:-.01em;margin:0 0 6px;padding-bottom:3px;border-bottom:1px solid var(--line)}
