@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Group Policy Operational log: a domain member's heartbeat | Red Herrings</title>
+<meta name="description" content="Use the Microsoft-Windows-GroupPolicy/Operational event log in an investigation: the 4000 to 8007 run events, DC discovery in 5308, GPO lists and versions in 5312, and the 90-minute refresh as proof a machine was on.">
+<link rel="canonical" href="https://redherrings.app/blog/group-policy-operational-log-forensics.html">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#D42A2A">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#D42A2A">
+<meta property="og:type" content="article">
+<meta property="og:title" content="The Group Policy Operational log: a domain member&#x27;s heartbeat">
+<meta property="og:description" content="Use the Microsoft-Windows-GroupPolicy/Operational event log in an investigation: the 4000 to 8007 run events, DC discovery in 5308, GPO lists and versions in 5312, and the 90-minute refresh as proof a machine was on.">
+<meta property="og:url" content="https://redherrings.app/blog/group-policy-operational-log-forensics.html">
+<meta property="og:image" content="https://redherrings.app/img/og/blog/group-policy-operational-log-forensics-efd5767a.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Group Policy Operational log: a domain member&#x27;s heartbeat. Red Herrings blog.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://redherrings.app/img/og/blog/group-policy-operational-log-forensics-efd5767a.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="../site.css">
+<link rel="stylesheet" href="../blog.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","headline":"The Group Policy Operational log: a domain member's heartbeat","description":"Use the Microsoft-Windows-GroupPolicy/Operational event log in an investigation: the 4000 to 8007 run events, DC discovery in 5308, GPO lists and versions in 5312, and the 90-minute refresh as proof a machine was on.","datePublished":"2026-11-28","author":{"@type":"Organization","name":"Red Herrings"},"publisher":{"@type":"Organization","name":"Red Herrings"},"mainEntityOfPage":"https://redherrings.app/blog/group-policy-operational-log-forensics.html"}
+</script>
+</head>
+<body>
+<header>
+  <a class="annc" href="/cases.html#first-look" data-goatcounter-click="annc-free"><span class="annc-lg">Anyone can run the <strong>First Look cases</strong> free, no account and no watermark. <span class="annc-go">Open a First Look case &rarr;</span></span><span class="annc-sm"><strong>First Look cases</strong> &middot; free, no account. <span class="annc-go">Open one &rarr;</span></span></a>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="wrap nav">
+    <a class="brand" href="/" aria-label="Red Herrings home">
+      <img class="brandlogo" src="/img/brand/lockup.png" alt="Red Herrings" style="height:38px;width:auto;display:block" />
+    </a>
+    <nav class="mainnav" aria-label="Primary">
+      <div class="mnitem haspanel"><button type="button" class="mntrig" aria-expanded="false">Platform <svg class="mncaret" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 3.5L5 6.5L8 3.5"/></svg></button><div class="megapanel"><div class="mpcols"><div class="mpcol"><div class="mphead">Product</div><a class="mlink" href="/how.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h18v14H3z"/><path d="M8 21h8M12 17v4"/></svg></span><span><span class="mt">How it works</span><span class="md">One case, a different variant for everyone</span></span></a><a class="mlink" href="/cases.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16v12H4z"/><path d="M9 7V5h6v2"/></svg></span><span><span class="mt">Case library</span><span class="md">Dozens of verified forensics and IR cases</span></span></a><a class="mlink" href="/packs.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14l-1 13H6zM9 7a3 3 0 0 1 6 0"/></svg></span><span><span class="mt">Scenario packs</span><span class="md">Add-on case sets, the first in preparation</span></span></a></div><div class="mpcol"><div class="mphead">Teaching</div><a class="mlink" href="/pathways.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V9a3 3 0 0 1 3-3h8M16 3l4 3-4 3"/></svg></span><span><span class="mt">Learning pathways</span><span class="md">From First Look to cert-prep capstone</span></span></a><a class="mlink" href="/courses.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-5 9 5-9 5zM7 11v5c0 1 2.5 2 5 2s5-1 5-2v-5"/></svg></span><span><span class="mt">Course packs</span><span class="md">A 14-week DF and an 8-week IR syllabus, ready to run</span></span></a><a class="mlink" href="/student-portal.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v12H4zM2 21h20"/></svg></span><span><span class="mt">Student portal &amp; LMS</span><span class="md">Answer in the browser, auto-grade, LTI passback</span></span></a></div></div><a class="mppromo" href="/try.html"><span class="eye">Try it live</span><strong>Work two cases in your browser</strong><span class="pd">An EDR alert and a USB registry key. Press a button to see a different variant. Nothing to install.</span><span class="pc"><span>EDR alert</span><span>USB registry</span></span><span class="go">Open the demo &rarr;</span></a></div></div><div class="mnitem haspanel"><button type="button" class="mntrig" aria-expanded="false">Solutions <svg class="mncaret" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 3.5L5 6.5L8 3.5"/></svg></button><div class="megapanel nopromo"><div class="mpcols"><div class="mpcol"><div class="mphead">Who it's for</div><a class="mlink" href="/#pricing"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-5 9 5-9 5zM7 11v5c0 1 2.5 2 5 2s5-1 5-2v-5"/></svg></span><span><span class="mt">Educators</span><span class="md">One instructor, auto-graded labs</span></span></a><a class="mlink" href="/#pricing"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-5 9 5-9 5zM7 11v5c0 1 2.5 2 5 2s5-1 5-2v-5"/></svg></span><span><span class="mt">Departments</span><span class="md">Several instructors, every case</span></span></a><a class="mlink" href="/programs.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-5 9 5-9 5zM7 11v5c0 1 2.5 2 5 2s5-1 5-2v-5"/></svg></span><span><span class="mt">College and university programs</span><span class="md">Labs, syllabi and procurement for departments</span></span></a><a class="mlink" href="/#pricing-ind"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v12H4zM2 21h20"/></svg></span><span><span class="mt">Students</span><span class="md">Self-practice at the personal rate</span></span></a></div><div class="mpcol"><div class="mphead">Organizations</div><a class="mlink" href="/security-teams.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0M17 11a3 3 0 0 0 0-6M21 20a6 6 0 0 0-5-5.9"/></svg></span><span><span class="mt">Security teams &amp; training</span><span class="md">45-minute incident drills, per seat</span></span></a><a class="mlink" href="/security-teams.html#plans"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-5 9 5-9 5zM7 11v5c0 1 2.5 2 5 2s5-1 5-2v-5"/></svg></span><span><span class="mt">Bootcamps &amp; training providers</span><span class="md">Team for paid cohorts, Pro to resell</span></span></a><a class="mlink" href="/contact.html?topic=enterprise"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14l-1 13H6zM9 7a3 3 0 0 1 6 0"/></svg></span><span><span class="mt">Enterprise &amp; government</span><span class="md">White-label, volume, procurement</span></span></a></div></div></div></div><div class="mnitem haspanel"><button type="button" class="mntrig" aria-expanded="false">Resources <svg class="mncaret" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 3.5L5 6.5L8 3.5"/></svg></button><div class="megapanel nopromo"><div class="mpcols"><div class="mpcol"><div class="mphead">Learn</div><a class="mlink" href="/help.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-1 .5-1 1.2-1 2M12 17h.01"/></svg></span><span><span class="mt">Getting started</span><span class="md">Install, activate and run your first lab</span></span></a><a class="mlink" href="/tools.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 7a4 4 0 0 1-5 5l-6 6 2 2 6-6a4 4 0 0 1 5-5z"/></svg></span><span><span class="mt">Tool setup</span><span class="md">Autopsy, Volatility, Wireshark and more</span></span></a><a class="mlink" href="/resources.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h10l4 4v14H5zM14 3v5h5"/></svg></span><span><span class="mt">Free resources</span><span class="md">Forms, checklists, rubrics and syllabi</span></span></a><a class="mlink" href="/blog/"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h10l4 4v14H5zM14 3v5h5"/></svg></span><span><span class="mt">Blog</span><span class="md">DFIR teaching notes and updates</span></span></a></div><div class="mpcol"><div class="mphead">Evaluate</div><a class="mlink" href="/sample.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="12" r="4"/><path d="M12 12h9l-2 2 2 2M11.5 12H21"/></svg></span><span><span class="mt">Sample lab</span><span class="md">A full case ZIP of real evidence</span></span></a><a class="mlink" href="/compare.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg></span><span><span class="mt">Compare</span><span class="md">Hand-built labs, public images, ranges and us</span></span></a><a class="mlink" href="/attack.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg></span><span><span class="mt">ATT&amp;CK coverage</span><span class="md">Which techniques the cases exercise</span></span></a><a class="mlink" href="/trust.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V6z"/></svg></span><span><span class="mt">Trust &amp; security</span><span class="md">Runs locally; no student data leaves</span></span></a><a class="mlink" href="/#faq"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-1 .5-1 1.2-1 2M12 17h.01"/></svg></span><span><span class="mt">FAQ</span><span class="md">Licensing, platforms, classroom use</span></span></a></div></div></div></div>
+      <a class="mnitem mnflat" href="/#pricing">Pricing</a>
+    </nav>
+    <div class="spacer"></div>
+    <a class="link navutil" href="https://account.redherrings.app/account" data-goatcounter-click="signin">Sign in</a>
+    <a class="btn navcta" href="/download.html" data-goatcounter-click="cta-trial-nav">Learn for free</a>
+    <button type="button" class="navburger" aria-label="Open menu" aria-expanded="false" aria-controls="mobilenav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+  </div>
+  <div class="mobilenav" id="mobilenav" hidden>
+    <a class="btn" href="/download.html" data-goatcounter-click="cta-trial-nav" style="display:flex;justify-content:center;margin-bottom:6px">Learn for free</a>
+    <div class="mnsection"><div class="mnsh">Platform</div><a class="mlink" href="/how.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h18v14H3z"/><path d="M8 21h8M12 17v4"/></svg></span><span><span class="mt">How it works</span><span class="md">One case, a different variant for everyone</span></span></a><a class="mlink" href="/cases.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16v12H4z"/><path d="M9 7V5h6v2"/></svg></span><span><span class="mt">Case library</span><span class="md">Dozens of verified forensics and IR cases</span></span></a><a class="mlink" href="/packs.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14l-1 13H6zM9 7a3 3 0 0 1 6 0"/></svg></span><span><span class="mt">Scenario packs</span><span class="md">Add-on case sets, the first in preparation</span></span></a><a class="mlink" href="/pathways.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V9a3 3 0 0 1 3-3h8M16 3l4 3-4 3"/></svg></span><span><span class="mt">Learning pathways</span><span class="md">From First Look to cert-prep capstone</span></span></a><a class="mlink" href="/courses.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-5 9 5-9 5zM7 11v5c0 1 2.5 2 5 2s5-1 5-2v-5"/></svg></span><span><span class="mt">Course packs</span><span class="md">A 14-week DF and an 8-week IR syllabus, ready to run</span></span></a><a class="mlink" href="/student-portal.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v12H4zM2 21h20"/></svg></span><span><span class="mt">Student portal &amp; LMS</span><span class="md">Answer in the browser, auto-grade, LTI passback</span></span></a></div><div class="mnsection"><div class="mnsh">Solutions</div><a class="mlink" href="/#pricing"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-5 9 5-9 5zM7 11v5c0 1 2.5 2 5 2s5-1 5-2v-5"/></svg></span><span><span class="mt">Educators</span><span class="md">One instructor, auto-graded labs</span></span></a><a class="mlink" href="/#pricing"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-5 9 5-9 5zM7 11v5c0 1 2.5 2 5 2s5-1 5-2v-5"/></svg></span><span><span class="mt">Departments</span><span class="md">Several instructors, every case</span></span></a><a class="mlink" href="/programs.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-5 9 5-9 5zM7 11v5c0 1 2.5 2 5 2s5-1 5-2v-5"/></svg></span><span><span class="mt">College and university programs</span><span class="md">Labs, syllabi and procurement for departments</span></span></a><a class="mlink" href="/#pricing-ind"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v12H4zM2 21h20"/></svg></span><span><span class="mt">Students</span><span class="md">Self-practice at the personal rate</span></span></a><a class="mlink" href="/security-teams.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0M17 11a3 3 0 0 0 0-6M21 20a6 6 0 0 0-5-5.9"/></svg></span><span><span class="mt">Security teams &amp; training</span><span class="md">45-minute incident drills, per seat</span></span></a><a class="mlink" href="/security-teams.html#plans"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-5 9 5-9 5zM7 11v5c0 1 2.5 2 5 2s5-1 5-2v-5"/></svg></span><span><span class="mt">Bootcamps &amp; training providers</span><span class="md">Team for paid cohorts, Pro to resell</span></span></a><a class="mlink" href="/contact.html?topic=enterprise"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14l-1 13H6zM9 7a3 3 0 0 1 6 0"/></svg></span><span><span class="mt">Enterprise &amp; government</span><span class="md">White-label, volume, procurement</span></span></a></div><div class="mnsection"><div class="mnsh">Resources</div><a class="mlink" href="/help.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-1 .5-1 1.2-1 2M12 17h.01"/></svg></span><span><span class="mt">Getting started</span><span class="md">Install, activate and run your first lab</span></span></a><a class="mlink" href="/tools.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 7a4 4 0 0 1-5 5l-6 6 2 2 6-6a4 4 0 0 1 5-5z"/></svg></span><span><span class="mt">Tool setup</span><span class="md">Autopsy, Volatility, Wireshark and more</span></span></a><a class="mlink" href="/resources.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h10l4 4v14H5zM14 3v5h5"/></svg></span><span><span class="mt">Free resources</span><span class="md">Forms, checklists, rubrics and syllabi</span></span></a><a class="mlink" href="/blog/"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h10l4 4v14H5zM14 3v5h5"/></svg></span><span><span class="mt">Blog</span><span class="md">DFIR teaching notes and updates</span></span></a><a class="mlink" href="/sample.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="12" r="4"/><path d="M12 12h9l-2 2 2 2M11.5 12H21"/></svg></span><span><span class="mt">Sample lab</span><span class="md">A full case ZIP of real evidence</span></span></a><a class="mlink" href="/compare.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg></span><span><span class="mt">Compare</span><span class="md">Hand-built labs, public images, ranges and us</span></span></a><a class="mlink" href="/attack.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg></span><span><span class="mt">ATT&amp;CK coverage</span><span class="md">Which techniques the cases exercise</span></span></a><a class="mlink" href="/trust.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V6z"/></svg></span><span><span class="mt">Trust &amp; security</span><span class="md">Runs locally; no student data leaves</span></span></a><a class="mlink" href="/#faq"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-1 .5-1 1.2-1 2M12 17h.01"/></svg></span><span><span class="mt">FAQ</span><span class="md">Licensing, platforms, classroom use</span></span></a></div>
+    <div class="mnsection"><a class="mnflat mnsolo" href="/#pricing">Pricing</a></div>
+    <div class="mnrow">
+      <a class="btn ghost" href="https://account.redherrings.app/account" data-goatcounter-click="signin">Sign in</a>
+      <a class="btn ghost" href="/student-portal.html">Student portal</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+  <article class="post">
+    <nav class="post-crumb"><a href="/">Home</a> / <a href="index.html">Blog</a></nav>
+    <header class="post-head"><h1>The Group Policy Operational log: a domain member's heartbeat</h1></header>
+    <p class="lede">Microsoft-Windows-GroupPolicy/Operational records every boot, sign-in and background refresh on a domain member, with the domain controller it reached and the GPOs it applied. Read it for uptime, network location and policy changes.</p>
+    <div class="post-cover"><img src="../img/blog/group-policy-operational-log-forensics.svg" alt="" width="1600" height="1000"></div>
+
+    <p>On a Windows domain member, Security.evtx and System.evtx get opened first and <code>Microsoft-Windows-GroupPolicy%4Operational.evtx</code> often doesn't get opened at all. That's a mistake. The Group Policy Client service writes to it at every boot, every interactive sign-in and every background refresh, and each run records the domain controller it reached, how fast the link was and which GPOs applied. Read in order, it's a heartbeat: proof the machine was on and on the network, at intervals you can predict.</p>
+
+    <p>The records below come from a domain member in a lab generated for this post, read with python-evtx. The names are fictional.</p>
+
+    <h2>Where it is and when it's written</h2>
+    <p>The file is <code>C:\Windows\System32\winevt\Logs\Microsoft-Windows-GroupPolicy%4Operational.evtx</code>, written by the provider <code>Microsoft-Windows-GroupPolicy</code> from the Group Policy Client service (gpsvc). A member computer processes policy at boot, processes user policy at each interactive sign-in, and refreshes both in the background every 90 minutes plus a random 0 to 30 (Microsoft's default; domain controllers refresh every 5 minutes). An administrator's <code>gpupdate</code> is a fourth kind of run.</p>
+    <p>Each run opens with a start event and closes with its success event:</p>
+    <ul>
+      <li><strong>4000 to 8000</strong>: computer policy at boot.</li>
+      <li><strong>4001 to 8001</strong>: user policy at sign-in.</li>
+      <li><strong>4004 to 8004</strong> and <strong>4005 to 8005</strong>: a manual refresh (<code>gpupdate</code>), computer and user.</li>
+      <li><strong>4006 to 8006</strong> and <strong>4007 to 8007</strong>: the background refresh, computer and user.</li>
+    </ul>
+    <p>A run that fails ends in the 7000s instead (7000 to 7007, same order), with an error code. Every record inside one run carries the same <code>ActivityID</code> in its System section, so filtering on it gives you one run start to finish.</p>
+
+    <h2>Inside a run</h2>
+    <p>Between the start and the end, a domain member writes the same handful of records each time:</p>
+    <ul>
+      <li><strong>5308</strong>: the domain controller it found, name and IP, both written with a leading <code>\\</code>.</li>
+      <li><strong>5326</strong>: how long discovering that DC took, in milliseconds.</li>
+      <li><strong>5314</strong> and <strong>5327</strong>: the measured bandwidth and whether Windows called it a slow link.</li>
+      <li><strong>5310</strong>: the account the run is for (the computer's or the user's distinguished name) and its domain.</li>
+      <li><strong>5312</strong>: the GPOs that apply, as an XML list with each GPO's GUID, name, version, scope of management (the domain or OU it's linked to) and SYSVOL path.</li>
+      <li><strong>5313</strong>: the GPOs filtered out, with the reason.</li>
+      <li><strong>4016</strong> and <strong>5016</strong>: each client-side extension (Security, Scripts, Registry and so on) starting and finishing, with its run time.</li>
+    </ul>
+    <figure class="fig">
+<pre tabindex="0"><code>&lt;EventID&gt;5308&lt;/EventID&gt;
+...
+&lt;Data Name=&quot;DCName&quot;&gt;\\TAMBERLINM-DC01.tamberlinmfg.example&lt;/Data&gt;
+&lt;Data Name=&quot;DCIPAddress&quot;&gt;\\10.156.165.10&lt;/Data&gt;
+
+&lt;EventID&gt;5326&lt;/EventID&gt;
+...
+&lt;Data Name=&quot;DCDiscoveryTimeInMilliSeconds&quot;&gt;97&lt;/Data&gt;</code></pre>
+      <figcaption>DC discovery during a background refresh: the controller's name and address, and 97 ms to find it.</figcaption>
+    </figure>
+    <figure class="fig">
+<pre tabindex="0"><code>&lt;EventID&gt;5312&lt;/EventID&gt;
+...
+&lt;Data Name=&quot;DescriptionString&quot;&gt;Default Domain Policy&lt;/Data&gt;
+&lt;Data Name=&quot;GPOInfoList&quot;&gt;&lt;GPO ID=&quot;{31B2F340-016D-11D2-945F-00C04FB984F9}&quot;&gt;
+  &lt;Name&gt;Default Domain Policy&lt;/Name&gt;&lt;Version&gt;8&lt;/Version&gt;
+  &lt;SOM&gt;LDAP://DC=tamberlinmfg,DC=example&lt;/SOM&gt;
+  &lt;FSPath&gt;\\tamberlinmfg.example\SysVol\tamberlinmfg.example\Policies\{31B2F340-016D-11D2-945F-00C04FB984F9}\Machine&lt;/FSPath&gt;
+&lt;/GPO&gt;&lt;/Data&gt;</code></pre>
+      <figcaption>The applicable GPO list from 5312. Default Domain Policy keeps the same well-known GUID in every domain.</figcaption>
+    </figure>
+
+    <h2>What it tells you</h2>
+    <p><strong>When the machine was up and connected.</strong> Background refreshes (4006 and 8006) come every 90 to 120 minutes while the computer is on and can reach a DC. A gap longer than that means it was off, asleep or off the network. Line the runs up with the System log's boots and shutdowns (6005, 6006, 1074) and you can say what the user's laptop was doing on a day the Security log rolled over.</p>
+    <p><strong>Where it was.</strong> 5308 names the domain controller and its address. A laptop that reaches a branch-office DC, or reports a slow link in 5314, was somewhere other than its desk. A run that can't find a DC at all, the usual case at home without a VPN, ends with an error instead of a success event.</p>
+    <p><strong>Who signed in.</strong> A user run (4001 to 8001) names the account in <code>PrincipalSamName</code> as <code>DOMAIN\user</code>. It's a second, independent record of an interactive sign-in to set beside the Security log's 4624.</p>
+    <p><strong>Policy that changed.</strong> 5312 lists every GPO with its version. A GPO that appears for the first time, or a version that jumps shortly before an incident, points at someone editing policy, the way ransomware operators push a scheduled task or a startup script to every machine in a domain (MITRE ATT&amp;CK T1484.001, Group Policy Modification). Take the GUID and FSPath to the domain's SYSVOL to see what the GPO does, and, if directory service change auditing is on, to the domain controllers' 5136 events to see who changed it.</p>
+    <p>The version is two counters in one number, as MS-GPOL defines it: the user part in the high 16 bits and the computer part in the low 16. Each edit to a half bumps that half.</p>
+    <figure class="fig">
+<pre tabindex="0"><code><span class="fig-cmd">$ sqlite3 -header -column :memory: \</span>
+<span class="fig-cmd">  &quot;SELECT 65544 AS version, 65544 &gt;&gt; 16 AS user_edits, 65544 &amp; 65535 AS computer_edits;&quot;</span>
+version  user_edits  computer_edits
+-------  ----------  --------------
+65544    1           8</code></pre>
+      <figcaption>Version 65544 is one user-side edit and eight computer-side edits.</figcaption>
+    </figure>
+
+    <h2>Reading it</h2>
+    <p>Event Viewer opens the file with Open Saved Log, and EvtxECmd parses it to CSV like any other channel. For one event across a whole log, PowerShell's <code>Get-WinEvent</code> takes the file path in its filter:</p>
+<pre tabindex="0"><code>Get-WinEvent -FilterHashtable @{Path=&#x27;.\Microsoft-Windows-GroupPolicy%4Operational.evtx&#x27;; Id=4006,8006} |
+    Select-Object TimeCreated, Id, Message | Sort-Object TimeCreated</code></pre>
+    <p>Sort the 4006 times and look at the gaps. Then pull every 5308 and list the distinct DC addresses, and every 5312 and list the distinct GPO names and versions. Three lists, a few minutes' work, and you know the machine's rhythm, its networks and its policy history.</p>
+    <p>The log is a fixed-size ring: once it's full, the oldest records go. On a domain member that refreshes all day, that's weeks of history, not months, so collect it early.</p>
+
+    <h2>In the Windows cases</h2>
+    <p>Every Windows host in Red Herrings ships its Group Policy Operational log beside Security, System, Application and Defender's Operational log. Boot and sign-in runs line up with the System and Security logs' own boot cycles and logons, domain members record DC discovery, link speed and their GPO lists, and the background refresh keeps its 90-minute rhythm while the host is up. Each student's host, domain, controller and times are their own.</p>
+
+    <div class="cta">
+      <strong>Put a domain member's logs in front of your class</strong>
+      <p style="margin:8px 0 14px">The First Look cases are free, and a 30-day trial adds a medium and a hard case in each discipline. It runs on your machine and generates a different Windows host for every student.</p>
+      <div class="cta-row">
+        <a class="btn" href="../try.html" data-goatcounter-click="cta-trial-blog">Try a sample case</a>
+        <a class="btn ghost" href="../cases.html">Browse the Windows cases</a>
+      </div>
+    </div>
+    <section class="related">
+      <h2>More teaching notes</h2>
+      <div class="rel-grid">
+      <a class="rel" href="detect-lateral-movement-windows-event-logs.html">
+        <div class="cover"><img src="../img/blog/detect-lateral-movement-windows-event-logs.svg" alt="" width="1600" height="1000" loading="lazy" decoding="async"></div>
+        <span class="cat c-windows">Windows forensics</span>
+        <h3>Detecting lateral movement in Windows event logs: the 4624 to 4688 pivot</h3>
+      </a>
+      <a class="rel" href="evtxecmd-windows-event-log-timeline.html">
+        <div class="cover"><img src="../img/blog/evtxecmd-windows-event-log-timeline.svg" alt="" width="1600" height="1000" loading="lazy" decoding="async"></div>
+        <span class="cat c-tool">Tool guide</span>
+        <h3>Turn Windows event logs into a timeline with EvtxECmd</h3>
+      </a>
+      <a class="rel" href="registry-explorer-windows-registry-forensics.html">
+        <div class="cover"><img src="../img/blog/registry-explorer-windows-registry-forensics.svg" alt="" width="1600" height="1000" loading="lazy" decoding="async"></div>
+        <span class="cat c-tool">Tool guide</span>
+        <h3>Read the Windows registry with Registry Explorer</h3>
+      </a>
+      </div>
+    </section>
+  </article>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="ftop">
+      <div class="fbrand">
+        <div class="brand"><a href="/" aria-label="Red Herrings home" style="display:inline-flex;align-items:center;gap:8px;text-decoration:none"><img src="/favicon.svg" alt="" width="22" height="22" style="display:block" /><span style="font-size:16px">Red Herrings</span></a></div>
+        <p>Real Evidence. Real Skills. Real Fast.</p>
+        <p class="fsmall">Runs locally on Windows and Linux. Student data stays on your machine, or on your institution's own server when you connect an LMS.</p>
+        <a class="fmail" href="/contact.html">Contact us</a> &middot; <span class="fsmall">sales@redherrings.app</span>
+      </div>
+      <div class="fcol">
+        <h2>Product</h2>
+        <a href="/how.html">How it works</a>
+        <a href="/cases.html">All cases</a>
+        <a href="/pathways.html">Learning pathways</a>
+        <a href="/courses.html">Course packs</a>
+        <a href="/programs.html">For college programs</a>
+        <a href="/attack.html">MITRE ATT&amp;CK coverage</a>
+        <a href="/student-portal.html">Student portal &amp; LMS</a>
+        <a href="/packs.html">Scenario packs</a>
+        <a href="/#pricing">Pricing</a>
+      </div>
+      <div class="fcol">
+        <h2>Resources</h2>
+        <a href="/help.html">Help &amp; getting started</a>
+        <a href="/tools.html">Tools &amp; setup</a>
+        <a href="/resources.html">Free resources</a>
+        <a href="/press.html">Press kit</a>
+        <a href="/blog/">Blog</a>
+        <a href="/compare.html">Compare</a>
+        <a href="/#faq">FAQ</a>
+        <a href="/trust.html">Trust &amp; security</a>
+        <a href="/verify.html">Verify a certificate</a>
+        <a href="/download.html">Download</a>
+        <a href="/contact.html">Contact</a>
+      </div>
+    </div>
+    <div class="fbottom">
+      <span>&copy; 2026 Red Herrings, a product of The Competence Collective, LLC. Prices in USD; institutional purchase orders welcome.</span>
+      <nav class="flegal" aria-label="Legal">
+        <a href="/privacy.html">Privacy</a>
+        <a href="/terms.html">Terms</a>
+        <a href="/eula.html">License agreement</a>
+        <a href="/refund.html">Refund</a>
+        <a href="/accessibility.html">Accessibility</a>
+      </nav>
+    </div>
+  </div>
+</footer>
+<script data-goatcounter="https://redherrings.goatcounter.com/count" async src="https://gc.zgo.at/count.v5.js" crossorigin="anonymous" integrity="sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ"></script>
+<script src="../nav.js" defer></script>
+</body>
+</html>

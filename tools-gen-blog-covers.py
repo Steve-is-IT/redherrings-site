@@ -36,6 +36,9 @@ CATS = {
 
 # slug -> category
 POSTS = {
+    "linux-login-forensics-last-lastb-lastlog-utmpdump": "tools",
+    "group-policy-operational-log-forensics": "windows",
+    "ios-photos-sqlite-knowledgec-ileapp": "mobile",
     "how-to-grade-a-digital-forensics-lab": "course",
     "prefetch-forensics-pecmd-walkthrough": "tools",
     "build-a-digital-forensics-course-syllabus": "course",

@@ -1,5 +1,5 @@
 {
- "_about": "Captured output shown on each blog cover. Every block is real output from labs generated with Red Herrings 1.15.1 (First Look cases, seed 'covers', plus a five-student exam roster with fake ids), read with Volatility 3, python-evtx, python-registry, tshark, sqlite3 and pytsk3, or printed by the product's CLI and modules. Only background rows are used: no case answer appears on any cover. Line styles: head (column header), cmd (prompt), dim (comment). tools-gen-blog-covers.py renders this file.",
+ "_about": "Captured output shown on each blog cover. Every block is real output from labs generated with Red Herrings 1.15.1 (First Look cases, seed 'covers', plus a five-student exam roster with fake ids), read with Volatility 3, python-evtx, python-registry, tshark, sqlite3 and pytsk3, or printed by the product's CLI and modules. Only background rows are used: no case answer appears on any cover. Line styles: head (column header), cmd (prompt), dim (comment). tools-gen-blog-covers.py renders this file. The 1.18 posts' covers: the Group Policy and iPhone blocks are from labs generated with Red Herrings 1.18.0 (seed 'blog'); the Linux login block is last run on sample wtmp, btmp and lastlog files written for that post, with documentation addresses.",
  "volatility-3-memory-forensics-getting-started": {
   "title": "vol windows.pslist",
   "source": "easy-memory-first-look: vol -f <image> windows.pslist, boot and service processes only",
@@ -919,6 +919,104 @@
    [
     "",
     "tools: [Registry Explorer, RegRipper, LECmd]"
+   ]
+  ]
+ },
+ "linux-login-forensics-last-lastb-lastlog-utmpdump": {
+  "title": "wtmp",
+  "source": "sample wtmp written for the post (documentation addresses), util-linux 2.39 last",
+  "lines": [
+   [
+    "cmd",
+    "$ TZ=UTC last -f wtmp"
+   ],
+   [
+    "",
+    "admin    pts/1    203.0.113.24     Mon Mar  9 13:52 - 14:05  (00:12)"
+   ],
+   [
+    "",
+    "deploy   pts/0    198.51.100.73    Mon Mar  9 13:40    gone - no logout"
+   ],
+   [
+    "",
+    "admin    pts/0    203.0.113.24     Mon Mar  9 08:14 - 09:02  (00:48)"
+   ],
+   [
+    "",
+    "reboot   system boot  6.8.0-48-generic Mon Mar  9 07:58   still running"
+   ],
+   [
+    "",
+    ""
+   ],
+   [
+    "dim",
+    "wtmp begins Mon Mar  9 07:58:12 2026"
+   ]
+  ]
+ },
+ "group-policy-operational-log-forensics": {
+  "title": "GroupPolicy/Operational",
+  "source": "easy-account-events (seed blog): python-evtx, 5308 and 5326 of one background refresh",
+  "lines": [
+   [
+    "cmd",
+    "$ evtx_dump.py Microsoft-Windows-GroupPolicy%4Operational.evtx"
+   ],
+   [
+    "",
+    "<EventID>5308</EventID>"
+   ],
+   [
+    "",
+    "<Data Name=\"DCName\">\\\\TAMBERLINM-DC01.tamberlinmfg.example</Data>"
+   ],
+   [
+    "",
+    "<Data Name=\"DCIPAddress\">\\\\10.156.165.10</Data>"
+   ],
+   [
+    "",
+    "<EventID>5326</EventID>"
+   ],
+   [
+    "",
+    "<Data Name=\"DCDiscoveryTimeInMilliSeconds\">97</Data>"
+   ]
+  ]
+ },
+ "ios-photos-sqlite-knowledgec-ileapp": {
+  "title": "Photos.sqlite / knowledgeC.db",
+  "source": "mobile-ios-ffs (seed blog): schema count and stream counts only",
+  "lines": [
+   [
+    "cmd",
+    "sqlite> .open Photos.sqlite"
+   ],
+   [
+    "cmd",
+    "sqlite> SELECT count(*) FROM sqlite_master;"
+   ],
+   [
+    "",
+    "454"
+   ],
+   [
+    "cmd",
+    "sqlite> .open knowledgeC.db"
+   ],
+   [
+    "cmd",
+    "sqlite> SELECT ZSTREAMNAME, count(*) FROM ZOBJECT GROUP BY 1;"
+   ],
+   [
+    "",
+    "/app/usage|56"
+   ],
+   [
+    "",
+    "/display/isBacklit|207"
    ]
   ]
  }

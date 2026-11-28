@@ -15,6 +15,18 @@ BLOG = os.path.join(ROOT, "blog")
 
 # newest -> oldest
 POSTS = [
+    dict(slug="linux-login-forensics-last-lastb-lastlog-utmpdump", cls="c-tool", cat="Tool guide",
+         date="November 28, 2026", read="7 min read",
+         title="Linux login forensics: last, lastb, lastlog and utmpdump",
+         dek="Read wtmp, btmp and lastlog with the tools already on the box: sessions and their ends, failed SSH logins, each account's last login, and the records that don't match auth.log."),
+    dict(slug="group-policy-operational-log-forensics", cls="c-windows", cat="Windows forensics",
+         date="November 28, 2026", read="6 min read",
+         title="The Group Policy Operational log: a domain member's heartbeat",
+         dek="Every boot, sign-in and background refresh, with the domain controller it reached and the GPOs it applied. Read it for uptime, network location and policy changes."),
+    dict(slug="ios-photos-sqlite-knowledgec-ileapp", cls="c-mobile", cat="Mobile forensics",
+         date="November 28, 2026", read="5 min read",
+         title="iOS 17 Photos.sqlite and knowledgeC.db: photos, places and app usage",
+         dek="Query the photo library for when, where and whether it was deleted, read /app/usage for which app was on screen, decode Cocoa seconds correctly, and confirm it in iLEAPP."),
     dict(slug="soc-analyst-onboarding-hands-on-labs", cls="c-secops", cat="Security operations",
          date="November 7, 2026", read="6 min read",
          title="How to run a SOC analyst onboarding program with hands-on labs",

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="1600" height="1000" role="img" aria-label="GroupPolicy/Operational output">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0a1836"/>
+      <stop offset="0.72" stop-color="#2f6fe0"/>
+      <stop offset="1" stop-color="#97b7f0"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.62">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="dots" width="40" height="40" patternUnits="userSpaceOnUse">
+      <circle cx="20" cy="20" r="1.6" fill="#ffffff" fill-opacity="0.09"/>
+    </pattern>
+    <filter id="sh" x="-10%" y="-20%" width="120%" height="150%">
+      <feDropShadow dx="0" dy="22" stdDeviation="28" flood-color="#000000" flood-opacity="0.5"/>
+    </filter>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#g)"/>
+  <rect width="1600" height="1000" fill="url(#dots)"/>
+  <rect width="1600" height="1000" fill="url(#glow)"/>
+  <rect x="40.0" y="290.0" width="1520.0" height="420.0" rx="20" fill="#0d1117" fill-opacity="0.96" filter="url(#sh)"/>
+  <path d="M40.0 356.0V310.0a20 20 0 0 1 20 -20H1540.0a20 20 0 0 1 20 20V356.0Z" fill="#161b22"/>
+  <line x1="40.0" y1="356.0" x2="1560.0" y2="356.0" stroke="#30363d" stroke-width="2"/>
+  <rect x="40.0" y="290.0" width="1520.0" height="420.0" rx="20" fill="none" stroke="#ffffff" stroke-opacity="0.14" stroke-width="2"/>
+  <circle cx="80.0" cy="323.0" r="9" fill="#ff5f57"/><circle cx="110.0" cy="323.0" r="9" fill="#febc2e"/><circle cx="140.0" cy="323.0" r="9" fill="#28c840"/>
+  <g transform="translate(1476.0,300.6) scale(0.7)" opacity="0.65">
+    <path fill-rule="evenodd" d="M6 32c9-11 20-16 30-16C40 16 44 19 48 25C51 22 56.5 15.5 62.25 11.75C58.38 18.12 55.69 25.81 54.44 32C55.69 38.19 58.38 45.88 62.25 52.25C56.5 48.5 51 42 48 39C44 45 40 48 36 48c-10 0-21-5-30-16z M20 24.8a5.6 5.6 0 1 0 0 11.2 5.6 5.6 0 1 0 0-11.2z" fill="#97b7f0"/>
+  </g>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace">
+    <text x="190.0" y="333.0" font-size="30" fill="#8b949e" xml:space="preserve">GroupPolicy/Operational</text>
+    <g font-size="35.5">
+      <text x="96.0" y="423.3" fill="#97b7f0" xml:space="preserve">$ evtx_dump.py Microsoft-Windows-GroupPolicy%4Operational.evtx</text>
+      <text x="96.0" y="472.3" fill="#e6edf3" xml:space="preserve">&lt;EventID&gt;5308&lt;/EventID&gt;</text>
+      <text x="96.0" y="521.3" fill="#e6edf3" xml:space="preserve">&lt;Data Name=&quot;DCName&quot;&gt;\\TAMBERLINM-DC01.tamberlinmfg.example&lt;/Data&gt;</text>
+      <text x="96.0" y="570.3" fill="#e6edf3" xml:space="preserve">&lt;Data Name=&quot;DCIPAddress&quot;&gt;\\10.156.165.10&lt;/Data&gt;</text>
+      <text x="96.0" y="619.3" fill="#e6edf3" xml:space="preserve">&lt;EventID&gt;5326&lt;/EventID&gt;</text>
+      <text x="96.0" y="668.3" fill="#e6edf3" xml:space="preserve">&lt;Data Name=&quot;DCDiscoveryTimeInMilliSeconds&quot;&gt;97&lt;/Data&gt;</text>
+    </g>
+  </g>
+</svg>

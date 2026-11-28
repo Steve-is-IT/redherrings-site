@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linux login forensics: last, lastb, lastlog and utmpdump | Red Herrings</title>
+<meta name="description" content="Read wtmp, btmp and lastlog with last, lastb, lastlog and utmpdump: sessions and their ends, failed SSH logins, each account&#x27;s last login, and the signs of tampering, checked against auth.log.">
+<link rel="canonical" href="https://redherrings.app/blog/linux-login-forensics-last-lastb-lastlog-utmpdump.html">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#D42A2A">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#D42A2A">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Linux login forensics: last, lastb, lastlog and utmpdump">
+<meta property="og:description" content="Read wtmp, btmp and lastlog with last, lastb, lastlog and utmpdump: sessions and their ends, failed SSH logins, each account&#x27;s last login, and the signs of tampering, checked against auth.log.">
+<meta property="og:url" content="https://redherrings.app/blog/linux-login-forensics-last-lastb-lastlog-utmpdump.html">
+<meta property="og:image" content="https://redherrings.app/img/og/blog/linux-login-forensics-last-lastb-lastlog-utmpdump-6c24b024.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Linux login forensics: last, lastb, lastlog and utmpdump. Red Herrings blog.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://redherrings.app/img/og/blog/linux-login-forensics-last-lastb-lastlog-utmpdump-6c24b024.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="../site.css">
+<link rel="stylesheet" href="../blog.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","headline":"Linux login forensics: last, lastb, lastlog and utmpdump","description":"Read wtmp, btmp and lastlog with last, lastb, lastlog and utmpdump: sessions and their ends, failed SSH logins, each account's last login, and the signs of tampering, checked against auth.log.","datePublished":"2026-11-28","author":{"@type":"Organization","name":"Red Herrings"},"publisher":{"@type":"Organization","name":"Red Herrings"},"mainEntityOfPage":"https://redherrings.app/blog/linux-login-forensics-last-lastb-lastlog-utmpdump.html"}
+</script>
+</head>
+<body>
+<header>
+  <a class="annc" href="/cases.html#first-look" data-goatcounter-click="annc-free"><span class="annc-lg">Anyone can run the <strong>First Look cases</strong> free, no account and no watermark. <span class="annc-go">Open a First Look case &rarr;</span></span><span class="annc-sm"><strong>First Look cases</strong> &middot; free, no account. <span class="annc-go">Open one &rarr;</span></span></a>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="wrap nav">
+    <a class="brand" href="/" aria-label="Red Herrings home">
+      <img class="brandlogo" src="/img/brand/lockup.png" alt="Red Herrings" style="height:38px;width:auto;display:block" />
+    </a>
+    <nav class="mainnav" aria-label="Primary">
+      <div class="mnitem haspanel"><button type="button" class="mntrig" aria-expanded="false">Platform <svg class="mncaret" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 3.5L5 6.5L8 3.5"/></svg></button><div class="megapanel"><div class="mpcols"><div class="mpcol"><div class="mphead">Product</div><a class="mlink" href="/how.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h18v14H3z"/><path d="M8 21h8M12 17v4"/></svg></span><span><span class="mt">How it works</span><span class="md">One case, a different variant for everyone</span></span></a><a class="mlink" href="/cases.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16v12H4z"/><path d="M9 7V5h6v2"/></svg></span><span><span class="mt">Case library</span><span class="md">Dozens of verified forensics and IR cases</span></span></a><a class="mlink" href="/packs.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14l-1 13H6zM9 7a3 3 0 0 1 6 0"/></svg></span><span><span class="mt">Scenario packs</span><span class="md">Add-on case sets, the first in preparation</span></span></a></div><div class="mpcol"><div class="mphead">Teaching</div><a class="mlink" href="/pathways.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V9a3 3 0 0 1 3-3h8M16 3l4 3-4 3"/></svg></span><span><span class="mt">Learning pathways</span><span class="md">From First Look to cert-prep capstone</span></span></a><a class="mlink" href="/courses.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-5 9 5-9 5zM7 11v5c0 1 2.5 2 5 2s5-1 5-2v-5"/></svg></span><span><span class="mt">Course packs</span><span class="md">A 14-week DF and an 8-week IR syllabus, ready to run</span></span></a><a class="mlink" href="/student-portal.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v12H4zM2 21h20"/></svg></span><span><span class="mt">Student portal &amp; LMS</span><span class="md">Answer in the browser, auto-grade, LTI passback</span></span></a></div></div><a class="mppromo" href="/try.html"><span class="eye">Try it live</span><strong>Work two cases in your browser</strong><span class="pd">An EDR alert and a USB registry key. Press a button to see a different variant. Nothing to install.</span><span class="pc"><span>EDR alert</span><span>USB registry</span></span><span class="go">Open the demo &rarr;</span></a></div></div><div class="mnitem haspanel"><button type="button" class="mntrig" aria-expanded="false">Solutions <svg class="mncaret" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 3.5L5 6.5L8 3.5"/></svg></button><div class="megapanel nopromo"><div class="mpcols"><div class="mpcol"><div class="mphead">Who it's for</div><a class="mlink" href="/#pricing"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-5 9 5-9 5zM7 11v5c0 1 2.5 2 5 2s5-1 5-2v-5"/></svg></span><span><span class="mt">Educators</span><span class="md">One instructor, auto-graded labs</span></span></a><a class="mlink" href="/#pricing"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-5 9 5-9 5zM7 11v5c0 1 2.5 2 5 2s5-1 5-2v-5"/></svg></span><span><span class="mt">Departments</span><span class="md">Several instructors, every case</span></span></a><a class="mlink" href="/programs.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-5 9 5-9 5zM7 11v5c0 1 2.5 2 5 2s5-1 5-2v-5"/></svg></span><span><span class="mt">College and university programs</span><span class="md">Labs, syllabi and procurement for departments</span></span></a><a class="mlink" href="/#pricing-ind"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v12H4zM2 21h20"/></svg></span><span><span class="mt">Students</span><span class="md">Self-practice at the personal rate</span></span></a></div><div class="mpcol"><div class="mphead">Organizations</div><a class="mlink" href="/security-teams.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0M17 11a3 3 0 0 0 0-6M21 20a6 6 0 0 0-5-5.9"/></svg></span><span><span class="mt">Security teams &amp; training</span><span class="md">45-minute incident drills, per seat</span></span></a><a class="mlink" href="/security-teams.html#plans"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-5 9 5-9 5zM7 11v5c0 1 2.5 2 5 2s5-1 5-2v-5"/></svg></span><span><span class="mt">Bootcamps &amp; training providers</span><span class="md">Team for paid cohorts, Pro to resell</span></span></a><a class="mlink" href="/contact.html?topic=enterprise"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14l-1 13H6zM9 7a3 3 0 0 1 6 0"/></svg></span><span><span class="mt">Enterprise &amp; government</span><span class="md">White-label, volume, procurement</span></span></a></div></div></div></div><div class="mnitem haspanel"><button type="button" class="mntrig" aria-expanded="false">Resources <svg class="mncaret" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 3.5L5 6.5L8 3.5"/></svg></button><div class="megapanel nopromo"><div class="mpcols"><div class="mpcol"><div class="mphead">Learn</div><a class="mlink" href="/help.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-1 .5-1 1.2-1 2M12 17h.01"/></svg></span><span><span class="mt">Getting started</span><span class="md">Install, activate and run your first lab</span></span></a><a class="mlink" href="/tools.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 7a4 4 0 0 1-5 5l-6 6 2 2 6-6a4 4 0 0 1 5-5z"/></svg></span><span><span class="mt">Tool setup</span><span class="md">Autopsy, Volatility, Wireshark and more</span></span></a><a class="mlink" href="/resources.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h10l4 4v14H5zM14 3v5h5"/></svg></span><span><span class="mt">Free resources</span><span class="md">Forms, checklists, rubrics and syllabi</span></span></a><a class="mlink" href="/blog/"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h10l4 4v14H5zM14 3v5h5"/></svg></span><span><span class="mt">Blog</span><span class="md">DFIR teaching notes and updates</span></span></a></div><div class="mpcol"><div class="mphead">Evaluate</div><a class="mlink" href="/sample.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="12" r="4"/><path d="M12 12h9l-2 2 2 2M11.5 12H21"/></svg></span><span><span class="mt">Sample lab</span><span class="md">A full case ZIP of real evidence</span></span></a><a class="mlink" href="/compare.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg></span><span><span class="mt">Compare</span><span class="md">Hand-built labs, public images, ranges and us</span></span></a><a class="mlink" href="/attack.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg></span><span><span class="mt">ATT&amp;CK coverage</span><span class="md">Which techniques the cases exercise</span></span></a><a class="mlink" href="/trust.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V6z"/></svg></span><span><span class="mt">Trust &amp; security</span><span class="md">Runs locally; no student data leaves</span></span></a><a class="mlink" href="/#faq"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-1 .5-1 1.2-1 2M12 17h.01"/></svg></span><span><span class="mt">FAQ</span><span class="md">Licensing, platforms, classroom use</span></span></a></div></div></div></div>
+      <a class="mnitem mnflat" href="/#pricing">Pricing</a>
+    </nav>
+    <div class="spacer"></div>
+    <a class="link navutil" href="https://account.redherrings.app/account" data-goatcounter-click="signin">Sign in</a>
+    <a class="btn navcta" href="/download.html" data-goatcounter-click="cta-trial-nav">Learn for free</a>
+    <button type="button" class="navburger" aria-label="Open menu" aria-expanded="false" aria-controls="mobilenav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+  </div>
+  <div class="mobilenav" id="mobilenav" hidden>
+    <a class="btn" href="/download.html" data-goatcounter-click="cta-trial-nav" style="display:flex;justify-content:center;margin-bottom:6px">Learn for free</a>
+    <div class="mnsection"><div class="mnsh">Platform</div><a class="mlink" href="/how.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h18v14H3z"/><path d="M8 21h8M12 17v4"/></svg></span><span><span class="mt">How it works</span><span class="md">One case, a different variant for everyone</span></span></a><a class="mlink" href="/cases.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16v12H4z"/><path d="M9 7V5h6v2"/></svg></span><span><span class="mt">Case library</span><span class="md">Dozens of verified forensics and IR cases</span></span></a><a class="mlink" href="/packs.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14l-1 13H6zM9 7a3 3 0 0 1 6 0"/></svg></span><span><span class="mt">Scenario packs</span><span class="md">Add-on case sets, the first in preparation</span></span></a><a class="mlink" href="/pathways.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V9a3 3 0 0 1 3-3h8M16 3l4 3-4 3"/></svg></span><span><span class="mt">Learning pathways</span><span class="md">From First Look to cert-prep capstone</span></span></a><a class="mlink" href="/courses.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-5 9 5-9 5zM7 11v5c0 1 2.5 2 5 2s5-1 5-2v-5"/></svg></span><span><span class="mt">Course packs</span><span class="md">A 14-week DF and an 8-week IR syllabus, ready to run</span></span></a><a class="mlink" href="/student-portal.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v12H4zM2 21h20"/></svg></span><span><span class="mt">Student portal &amp; LMS</span><span class="md">Answer in the browser, auto-grade, LTI passback</span></span></a></div><div class="mnsection"><div class="mnsh">Solutions</div><a class="mlink" href="/#pricing"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-5 9 5-9 5zM7 11v5c0 1 2.5 2 5 2s5-1 5-2v-5"/></svg></span><span><span class="mt">Educators</span><span class="md">One instructor, auto-graded labs</span></span></a><a class="mlink" href="/#pricing"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-5 9 5-9 5zM7 11v5c0 1 2.5 2 5 2s5-1 5-2v-5"/></svg></span><span><span class="mt">Departments</span><span class="md">Several instructors, every case</span></span></a><a class="mlink" href="/programs.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-5 9 5-9 5zM7 11v5c0 1 2.5 2 5 2s5-1 5-2v-5"/></svg></span><span><span class="mt">College and university programs</span><span class="md">Labs, syllabi and procurement for departments</span></span></a><a class="mlink" href="/#pricing-ind"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v12H4zM2 21h20"/></svg></span><span><span class="mt">Students</span><span class="md">Self-practice at the personal rate</span></span></a><a class="mlink" href="/security-teams.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0M17 11a3 3 0 0 0 0-6M21 20a6 6 0 0 0-5-5.9"/></svg></span><span><span class="mt">Security teams &amp; training</span><span class="md">45-minute incident drills, per seat</span></span></a><a class="mlink" href="/security-teams.html#plans"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-5 9 5-9 5zM7 11v5c0 1 2.5 2 5 2s5-1 5-2v-5"/></svg></span><span><span class="mt">Bootcamps &amp; training providers</span><span class="md">Team for paid cohorts, Pro to resell</span></span></a><a class="mlink" href="/contact.html?topic=enterprise"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14l-1 13H6zM9 7a3 3 0 0 1 6 0"/></svg></span><span><span class="mt">Enterprise &amp; government</span><span class="md">White-label, volume, procurement</span></span></a></div><div class="mnsection"><div class="mnsh">Resources</div><a class="mlink" href="/help.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-1 .5-1 1.2-1 2M12 17h.01"/></svg></span><span><span class="mt">Getting started</span><span class="md">Install, activate and run your first lab</span></span></a><a class="mlink" href="/tools.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 7a4 4 0 0 1-5 5l-6 6 2 2 6-6a4 4 0 0 1 5-5z"/></svg></span><span><span class="mt">Tool setup</span><span class="md">Autopsy, Volatility, Wireshark and more</span></span></a><a class="mlink" href="/resources.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h10l4 4v14H5zM14 3v5h5"/></svg></span><span><span class="mt">Free resources</span><span class="md">Forms, checklists, rubrics and syllabi</span></span></a><a class="mlink" href="/blog/"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h10l4 4v14H5zM14 3v5h5"/></svg></span><span><span class="mt">Blog</span><span class="md">DFIR teaching notes and updates</span></span></a><a class="mlink" href="/sample.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="12" r="4"/><path d="M12 12h9l-2 2 2 2M11.5 12H21"/></svg></span><span><span class="mt">Sample lab</span><span class="md">A full case ZIP of real evidence</span></span></a><a class="mlink" href="/compare.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg></span><span><span class="mt">Compare</span><span class="md">Hand-built labs, public images, ranges and us</span></span></a><a class="mlink" href="/attack.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg></span><span><span class="mt">ATT&amp;CK coverage</span><span class="md">Which techniques the cases exercise</span></span></a><a class="mlink" href="/trust.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V6z"/></svg></span><span><span class="mt">Trust &amp; security</span><span class="md">Runs locally; no student data leaves</span></span></a><a class="mlink" href="/#faq"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-1 .5-1 1.2-1 2M12 17h.01"/></svg></span><span><span class="mt">FAQ</span><span class="md">Licensing, platforms, classroom use</span></span></a></div>
+    <div class="mnsection"><a class="mnflat mnsolo" href="/#pricing">Pricing</a></div>
+    <div class="mnrow">
+      <a class="btn ghost" href="https://account.redherrings.app/account" data-goatcounter-click="signin">Sign in</a>
+      <a class="btn ghost" href="/student-portal.html">Student portal</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+  <article class="post">
+    <nav class="post-crumb"><a href="/">Home</a> / <a href="index.html">Blog</a></nav>
+    <header class="post-head"><h1>Linux login forensics: last, lastb, lastlog and utmpdump</h1></header>
+    <p class="lede">Every SSH login to a Linux server leaves binary records in three files, and the tools that read them are already installed. Each answers a different question: who got in and for how long, who failed, and when each account last logged in.</p>
+    <div class="post-cover"><img src="../img/blog/linux-login-forensics-last-lastb-lastlog-utmpdump.svg" alt="" width="1600" height="1000"></div>
+
+    <p>On a Linux server an SSH login is written twice: as text lines in <code>auth.log</code> (<code>secure</code> on Red Hat) and as fixed-size binary records that the login path writes through the utmp API. Students tend to grep the text log and stop. The binary records are how you check that story. They keep the end of each session as well as the start, they count failed attempts separately, and an intruder who edits <code>auth.log</code> often forgets them.</p>
+
+    <p>The output below comes from small sample files written for this post, with made-up accounts and documentation addresses, read with the tools from util-linux 2.39 and shadow 4.13 on Ubuntu 24.04.</p>
+
+    <h2>Three files, three questions</h2>
+    <ul>
+      <li><strong><code>/var/log/wtmp</code></strong>: every login and logout, plus boots and runlevel changes. Read it with <code>last</code>.</li>
+      <li><strong><code>/var/log/btmp</code></strong>: failed logins. Read it with <code>lastb</code>. Only root and the utmp group can read it, because a failed username is sometimes a password typed into the wrong prompt.</li>
+      <li><strong><code>/var/log/lastlog</code></strong>: one slot per user ID with that account's most recent login. Read it with <code>lastlog</code>.</li>
+      <li><strong><code>/run/utmp</code></strong>: who's logged in right now, as <code>who</code> and <code>w</code> show it. It lives on a tmpfs, so a disk image doesn't have it. You get it only from a live collection.</li>
+    </ul>
+    <p>All of them are arrays of C structs: 384-byte <code>struct utmp</code> records on x86-64 Linux and 292-byte <code>struct lastlog</code> slots. <code>strings</code> finds the names and addresses but none of the times, so use the parsers. Point them at the copies from the image (<code>-f</code>, or <code>-R</code> for lastlog), never at the analysis machine's own files, and set <code>TZ=UTC</code>: they print times in the zone of the machine that runs them.</p>
+
+    <h2>last: sessions from wtmp</h2>
+    <figure class="fig">
+<pre tabindex="0"><code><span class="fig-cmd">$ TZ=UTC last -F -f wtmp</span>
+admin    pts/1        203.0.113.24     Mon Mar  9 13:52:30 2026 - Mon Mar  9 14:05:16 2026  (00:12)
+deploy   pts/0        198.51.100.73    Mon Mar  9 13:40:11 2026   gone - no logout
+admin    pts/0        203.0.113.24     Mon Mar  9 08:14:03 2026 - Mon Mar  9 09:02:47 2026  (00:48)
+reboot   system boot  6.8.0-48-generic Mon Mar  9 07:58:12 2026   still running
+
+wtmp begins Mon Mar  9 07:58:12 2026</code></pre>
+      <figcaption>Newest first. Each login is paired with the next logout on the same terminal; the deploy session has none.</figcaption>
+    </figure>
+
+    <p><code>last</code> pairs each login record (type 7, USER_PROCESS) with the next logout record (type 8, DEAD_PROCESS) on the same terminal line, then prints the span and the duration. Three things to teach:</p>
+    <ul>
+      <li><strong>Always pass <code>-F</code>.</strong> Without it <code>last</code> prints <code>Mon Mar  9 13:52 - 14:05</code>: no seconds and no year. An answer to the minute is a wrong answer to a timestamp question.</li>
+      <li><strong><code>gone - no logout</code></strong> means wtmp holds no logout for that login. The session may still be open (check <code>/run/utmp</code> if you have it), the host may have lost power, or someone removed the record.</li>
+      <li><strong>The host column is what sshd wrote</strong>: the client address, because <code>UseDNS</code> is off by default. <code>-i</code> forces addresses, and <code>-x</code> adds the shutdown and runlevel entries.</li>
+    </ul>
+    <p>The <code>reboot</code> pseudo-user marks each boot (type 2, BOOT_TIME) with the kernel version in the host column. <code>still running</code> on that line means no shutdown record came after it, and a host that loses power never writes one.</p>
+
+    <h2>lastb: failed logins from btmp</h2>
+    <figure class="fig">
+<pre tabindex="0"><code><span class="fig-cmd">$ TZ=UTC lastb -f btmp</span>
+admin    ssh:notty    192.0.2.150      Mon Mar  9 02:11 - 02:11  (00:00)
+test     ssh:notty    192.0.2.150      Mon Mar  9 02:11 - 02:11  (00:00)
+oracle   ssh:notty    192.0.2.150      Mon Mar  9 02:11 - 02:11  (00:00)
+admin    ssh:notty    192.0.2.150      Mon Mar  9 02:11 - 02:11  (00:00)
+
+btmp begins Mon Mar  9 02:11:40 2026</code></pre>
+      <figcaption>Four failures from one address in twelve seconds, two of them for accounts the host doesn't have.</figcaption>
+    </figure>
+
+    <p>sshd writes a btmp record for each failed password or keyboard-interactive attempt (a rejected key isn't recorded), with the name the client offered and <code>ssh:notty</code> as the line. The name is recorded even when no such account exists, so <code>oracle</code> and <code>test</code> seconds apart from one address read as a password spray. The duration column means nothing here. The finding is the same address turning up later in wtmp with a successful login.</p>
+
+    <h2>lastlog: the last login per account</h2>
+    <figure class="fig">
+<pre tabindex="0"><code><span class="fig-cmd">$ TZ=UTC lastlog -R /cases/web01/root</span>
+Username         Port     From                                       Latest
+root                                                                **Never logged in**
+admin            pts/1    203.0.113.24                              Mon Mar  9 13:52:30 +0000 2026
+deploy           pts/0    198.51.100.73                             Mon Mar  9 13:40:11 +0000 2026
+backup                                                              **Never logged in**</code></pre>
+      <figcaption>lastlog reads the names from the extracted root's /etc/passwd and the slots from its /var/log/lastlog.</figcaption>
+    </figure>
+
+    <p>lastlog isn't a log. It's a sparse file with one 292-byte slot per UID, at offset UID &times; 292, overwritten at every login. It answers one question, when this account last got in and from where, and it still answers it after wtmp has been rotated away. It takes account names from <code>/etc/passwd</code>, so point it at the extracted root with <code>-R</code> (it chroots there, which needs root). Its size is 292 times one more than the highest UID that ever got a slot, and the unused slots are holes, so <code>ls -l</code> can show a large file that uses a few blocks on disk.</p>
+    <p><code>**Never logged in**</code> for an account that wtmp shows logging in is a contradiction worth chasing: the slot was zeroed, or that login didn't go through a path that writes lastlog. sshd and <code>login</code> write it; <code>su</code> and cron don't.</p>
+    <p>Newer distributions are replacing these formats with lastlog2 and wtmpdb, SQLite databases with 64-bit times (the 32-bit time fields in <code>struct utmp</code> and <code>struct lastlog</code> run out in 2038). Check which one the host had before you go looking for the files.</p>
+
+    <h2>utmpdump: every field, and the tampering check</h2>
+    <figure class="fig">
+<pre tabindex="0"><code><span class="fig-cmd">$ utmpdump wtmp</span>
+Utmp dump of wtmp
+[2] [00000] [~~  ] [reboot  ] [~           ] [6.8.0-48-generic    ] [0.0.0.0        ] [2026-03-09T07:58:12,412031+00:00]
+[1] [00053] [~~  ] [runlevel] [~           ] [6.8.0-48-generic    ] [0.0.0.0        ] [2026-03-09T07:58:19,088214+00:00]
+[7] [01412] [ts/0] [admin   ] [pts/0       ] [203.0.113.24        ] [203.0.113.24   ] [2026-03-09T08:14:03,551902+00:00]
+[8] [01412] [    ] [        ] [pts/0       ] [                    ] [0.0.0.0        ] [2026-03-09T09:02:47,120477+00:00]
+[7] [02290] [ts/0] [deploy  ] [pts/0       ] [198.51.100.73       ] [198.51.100.73  ] [2026-03-09T13:40:11,030954+00:00]
+[7] [02361] [ts/1] [admin   ] [pts/1       ] [203.0.113.24        ] [203.0.113.24   ] [2026-03-09T13:52:30,774018+00:00]
+[8] [02361] [    ] [        ] [pts/1       ] [                    ] [0.0.0.0        ] [2026-03-09T14:05:16,009338+00:00]</code></pre>
+      <figcaption>Type, PID, the four-character id, user, line, host, address and the time to the microsecond.</figcaption>
+    </figure>
+
+    <p>utmpdump prints each record raw. The types you'll meet are 1 (runlevel), 2 (boot), 6 (a login prompt, and btmp's failures), 7 (a login) and 8 (a logout). The microseconds are what you line up against the text logs.</p>
+    <p>It also works backwards: <code>utmpdump -r</code> turns edited text into a binary file, which is how a careful intruder drops one session and keeps the rest. Signs of that, or of a tool that zeroes records:</p>
+    <ul>
+      <li>records out of time order;</li>
+      <li>a type 0 record with every field empty, where an entry was blanked;</li>
+      <li>an <code>Accepted</code> line in auth.log with no wtmp login at that second, or a wtmp login with no <code>Accepted</code> line;</li>
+      <li>a file modification time later than the file's newest record.</li>
+    </ul>
+
+    <h2>Check every session against auth.log</h2>
+    <p>A wtmp login and its auth.log lines describe one event. sshd's <code>Accepted publickey for admin from 203.0.113.24 port 52144 ssh2</code>, then <code>pam_unix(sshd:session): session opened</code>, then systemd-logind's <code>New session</code>, all within a fraction of a second and with the same user and address. The wtmp record adds the terminal and, with its logout, the session's end, which auth.log gives you only as a <code>session closed</code> line. Match them one to one. A session in one and not the other is where the investigation goes next.</p>
+
+    <h2>In the Linux cases</h2>
+    <p>The Linux cases in Red Herrings ship <code>wtmp</code>, <code>btmp</code>, <code>utmp</code> and <code>lastlog</code> beside <code>auth.log</code> and <code>syslog</code>, written the way an Ubuntu host writes them: boot and runlevel records, one record per SSH session with its terminal and address, failed attempts in btmp, and lastlog slots that agree with each account's last login. <code>last</code>, <code>lastb</code>, <code>lastlog</code> and <code>utmpdump</code> read them as they would on the server. Every student gets different accounts, addresses and times, and every answer is checked against that student's own files before release.</p>
+
+    <div class="cta">
+      <strong>Put a Linux login trail in front of your class</strong>
+      <p style="margin:8px 0 14px">The First Look cases are free, and a 30-day trial adds a medium and a hard case in each discipline. It runs on your machine and generates a different host for every student.</p>
+      <div class="cta-row">
+        <a class="btn" href="../try.html" data-goatcounter-click="cta-trial-blog">Try a sample case</a>
+        <a class="btn ghost" href="../cases.html">Browse the Linux cases</a>
+      </div>
+    </div>
+    <section class="related">
+      <h2>More teaching notes</h2>
+      <div class="rel-grid">
+      <a class="rel" href="volatility-3-memory-forensics-getting-started.html">
+        <div class="cover"><img src="../img/blog/volatility-3-memory-forensics-getting-started.svg" alt="" width="1600" height="1000" loading="lazy" decoding="async"></div>
+        <span class="cat c-tool">Tool guide</span>
+        <h3>Getting started with memory forensics in Volatility 3</h3>
+      </a>
+      <a class="rel" href="autopsy-disk-image-analysis-walkthrough.html">
+        <div class="cover"><img src="../img/blog/autopsy-disk-image-analysis-walkthrough.svg" alt="" width="1600" height="1000" loading="lazy" decoding="async"></div>
+        <span class="cat c-tool">Tool guide</span>
+        <h3>Analyze a disk image in Autopsy: a beginner's walkthrough</h3>
+      </a>
+      <a class="rel" href="group-policy-operational-log-forensics.html">
+        <div class="cover"><img src="../img/blog/group-policy-operational-log-forensics.svg" alt="" width="1600" height="1000" loading="lazy" decoding="async"></div>
+        <span class="cat c-windows">Windows forensics</span>
+        <h3>The Group Policy Operational log: a domain member's heartbeat</h3>
+      </a>
+      </div>
+    </section>
+  </article>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="ftop">
+      <div class="fbrand">
+        <div class="brand"><a href="/" aria-label="Red Herrings home" style="display:inline-flex;align-items:center;gap:8px;text-decoration:none"><img src="/favicon.svg" alt="" width="22" height="22" style="display:block" /><span style="font-size:16px">Red Herrings</span></a></div>
+        <p>Real Evidence. Real Skills. Real Fast.</p>
+        <p class="fsmall">Runs locally on Windows and Linux. Student data stays on your machine, or on your institution's own server when you connect an LMS.</p>
+        <a class="fmail" href="/contact.html">Contact us</a> &middot; <span class="fsmall">sales@redherrings.app</span>
+      </div>
+      <div class="fcol">
+        <h2>Product</h2>
+        <a href="/how.html">How it works</a>
+        <a href="/cases.html">All cases</a>
+        <a href="/pathways.html">Learning pathways</a>
+        <a href="/courses.html">Course packs</a>
+        <a href="/programs.html">For college programs</a>
+        <a href="/attack.html">MITRE ATT&amp;CK coverage</a>
+        <a href="/student-portal.html">Student portal &amp; LMS</a>
+        <a href="/packs.html">Scenario packs</a>
+        <a href="/#pricing">Pricing</a>
+      </div>
+      <div class="fcol">
+        <h2>Resources</h2>
+        <a href="/help.html">Help &amp; getting started</a>
+        <a href="/tools.html">Tools &amp; setup</a>
+        <a href="/resources.html">Free resources</a>
+        <a href="/press.html">Press kit</a>
+        <a href="/blog/">Blog</a>
+        <a href="/compare.html">Compare</a>
+        <a href="/#faq">FAQ</a>
+        <a href="/trust.html">Trust &amp; security</a>
+        <a href="/verify.html">Verify a certificate</a>
+        <a href="/download.html">Download</a>
+        <a href="/contact.html">Contact</a>
+      </div>
+    </div>
+    <div class="fbottom">
+      <span>&copy; 2026 Red Herrings, a product of The Competence Collective, LLC. Prices in USD; institutional purchase orders welcome.</span>
+      <nav class="flegal" aria-label="Legal">
+        <a href="/privacy.html">Privacy</a>
+        <a href="/terms.html">Terms</a>
+        <a href="/eula.html">License agreement</a>
+        <a href="/refund.html">Refund</a>
+        <a href="/accessibility.html">Accessibility</a>
+      </nav>
+    </div>
+  </div>
+</footer>
+<script data-goatcounter="https://redherrings.goatcounter.com/count" async src="https://gc.zgo.at/count.v5.js" crossorigin="anonymous" integrity="sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ"></script>
+<script src="../nav.js" defer></script>
+</body>
+</html>
