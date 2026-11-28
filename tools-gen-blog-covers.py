@@ -36,6 +36,10 @@ CATS = {
 
 # slug -> category
 POSTS = {
+    "tls-certificates-in-a-packet-capture": "network",
+    "volatility-windows-dlls-drivers-dlllist-modules": "tools",
+    "windows-defender-operational-log-forensics": "windows",
+    "android-contacts2-db-forensics": "mobile",
     "linux-login-forensics-last-lastb-lastlog-utmpdump": "tools",
     "group-policy-operational-log-forensics": "windows",
     "ios-photos-sqlite-knowledgec-ileapp": "mobile",

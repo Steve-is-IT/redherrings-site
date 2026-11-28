@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Windows Defender's Operational log: detections, updates and protection off | Red Herrings</title>
+<meta name="description" content="Where the Windows Defender Operational log lives, the event IDs that matter (1116, 1117, 2000, 1151, 5001, 5007), how to read it and what it proves.">
+<link rel="canonical" href="https://redherrings.app/blog/windows-defender-operational-log-forensics.html">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#D42A2A">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#D42A2A">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Windows Defender&#x27;s Operational log: detections, updates and protection off">
+<meta property="og:description" content="Where the Windows Defender Operational log lives, the event IDs that matter (1116, 1117, 2000, 1151, 5001, 5007), how to read it and what it proves.">
+<meta property="og:url" content="https://redherrings.app/blog/windows-defender-operational-log-forensics.html">
+<meta property="og:image" content="https://redherrings.app/img/og/blog/windows-defender-operational-log-forensics-3f500fe4.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Windows Defender&#x27;s Operational log: detections, updates and protection off. Red Herrings blog.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://redherrings.app/img/og/blog/windows-defender-operational-log-forensics-3f500fe4.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="../site.css">
+<link rel="stylesheet" href="../blog.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","headline":"Windows Defender's Operational log: detections, updates and protection off","description":"Where the Windows Defender Operational log lives, the event IDs that matter (1116, 1117, 2000, 1151, 5001, 5007), how to read it and what it proves.","datePublished":"2026-11-28","author":{"@type":"Organization","name":"Red Herrings"},"publisher":{"@type":"Organization","name":"Red Herrings"},"mainEntityOfPage":"https://redherrings.app/blog/windows-defender-operational-log-forensics.html"}
+</script>
+</head>
+<body>
+<header>
+  <a class="annc" href="/cases.html#first-look" data-goatcounter-click="annc-free"><span class="annc-lg">Anyone can run the <strong>First Look cases</strong> free, no account and no watermark. <span class="annc-go">Open a First Look case &rarr;</span></span><span class="annc-sm"><strong>First Look cases</strong> &middot; free, no account. <span class="annc-go">Open one &rarr;</span></span></a>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="wrap nav">
+    <a class="brand" href="/" aria-label="Red Herrings home">
+      <img class="brandlogo" src="/img/brand/lockup.png" alt="Red Herrings" style="height:38px;width:auto;display:block" />
+    </a>
+    <nav class="mainnav" aria-label="Primary">
+      <div class="mnitem haspanel"><button type="button" class="mntrig" aria-expanded="false">Platform <svg class="mncaret" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 3.5L5 6.5L8 3.5"/></svg></button><div class="megapanel"><div class="mpcols"><div class="mpcol"><div class="mphead">Product</div><a class="mlink" href="/how.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h18v14H3z"/><path d="M8 21h8M12 17v4"/></svg></span><span><span class="mt">How it works</span><span class="md">One case, a different variant for everyone</span></span></a><a class="mlink" href="/cases.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16v12H4z"/><path d="M9 7V5h6v2"/></svg></span><span><span class="mt">Case library</span><span class="md">Dozens of verified forensics and IR cases</span></span></a><a class="mlink" href="/packs.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14l-1 13H6zM9 7a3 3 0 0 1 6 0"/></svg></span><span><span class="mt">Scenario packs</span><span class="md">Add-on case sets, the first in preparation</span></span></a></div><div class="mpcol"><div class="mphead">Teaching</div><a class="mlink" href="/pathways.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V9a3 3 0 0 1 3-3h8M16 3l4 3-4 3"/></svg></span><span><span class="mt">Learning pathways</span><span class="md">From First Look to cert-prep capstone</span></span></a><a class="mlink" href="/courses.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-5 9 5-9 5zM7 11v5c0 1 2.5 2 5 2s5-1 5-2v-5"/></svg></span><span><span class="mt">Course packs</span><span class="md">A 14-week DF and an 8-week IR syllabus, ready to run</span></span></a><a class="mlink" href="/student-portal.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v12H4zM2 21h20"/></svg></span><span><span class="mt">Student portal &amp; LMS</span><span class="md">Answer in the browser, auto-grade, LTI passback</span></span></a></div></div><a class="mppromo" href="/try.html"><span class="eye">Try it live</span><strong>Work two cases in your browser</strong><span class="pd">An EDR alert and a USB registry key. Press a button to see a different variant. Nothing to install.</span><span class="pc"><span>EDR alert</span><span>USB registry</span></span><span class="go">Open the demo &rarr;</span></a></div></div><div class="mnitem haspanel"><button type="button" class="mntrig" aria-expanded="false">Solutions <svg class="mncaret" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 3.5L5 6.5L8 3.5"/></svg></button><div class="megapanel nopromo"><div class="mpcols"><div class="mpcol"><div class="mphead">Who it's for</div><a class="mlink" href="/#pricing"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-5 9 5-9 5zM7 11v5c0 1 2.5 2 5 2s5-1 5-2v-5"/></svg></span><span><span class="mt">Educators</span><span class="md">One instructor, auto-graded labs</span></span></a><a class="mlink" href="/#pricing"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-5 9 5-9 5zM7 11v5c0 1 2.5 2 5 2s5-1 5-2v-5"/></svg></span><span><span class="mt">Departments</span><span class="md">Several instructors, every case</span></span></a><a class="mlink" href="/programs.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-5 9 5-9 5zM7 11v5c0 1 2.5 2 5 2s5-1 5-2v-5"/></svg></span><span><span class="mt">College and university programs</span><span class="md">Labs, syllabi and procurement for departments</span></span></a><a class="mlink" href="/#pricing-ind"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v12H4zM2 21h20"/></svg></span><span><span class="mt">Students</span><span class="md">Self-practice at the personal rate</span></span></a></div><div class="mpcol"><div class="mphead">Organizations</div><a class="mlink" href="/security-teams.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0M17 11a3 3 0 0 0 0-6M21 20a6 6 0 0 0-5-5.9"/></svg></span><span><span class="mt">Security teams &amp; training</span><span class="md">45-minute incident drills, per seat</span></span></a><a class="mlink" href="/security-teams.html#plans"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-5 9 5-9 5zM7 11v5c0 1 2.5 2 5 2s5-1 5-2v-5"/></svg></span><span><span class="mt">Bootcamps &amp; training providers</span><span class="md">Team for paid cohorts, Pro to resell</span></span></a><a class="mlink" href="/contact.html?topic=enterprise"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14l-1 13H6zM9 7a3 3 0 0 1 6 0"/></svg></span><span><span class="mt">Enterprise &amp; government</span><span class="md">White-label, volume, procurement</span></span></a></div></div></div></div><div class="mnitem haspanel"><button type="button" class="mntrig" aria-expanded="false">Resources <svg class="mncaret" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 3.5L5 6.5L8 3.5"/></svg></button><div class="megapanel nopromo"><div class="mpcols"><div class="mpcol"><div class="mphead">Learn</div><a class="mlink" href="/help.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-1 .5-1 1.2-1 2M12 17h.01"/></svg></span><span><span class="mt">Getting started</span><span class="md">Install, activate and run your first lab</span></span></a><a class="mlink" href="/tools.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 7a4 4 0 0 1-5 5l-6 6 2 2 6-6a4 4 0 0 1 5-5z"/></svg></span><span><span class="mt">Tool setup</span><span class="md">Autopsy, Volatility, Wireshark and more</span></span></a><a class="mlink" href="/resources.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h10l4 4v14H5zM14 3v5h5"/></svg></span><span><span class="mt">Free resources</span><span class="md">Forms, checklists, rubrics and syllabi</span></span></a><a class="mlink" href="/blog/"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h10l4 4v14H5zM14 3v5h5"/></svg></span><span><span class="mt">Blog</span><span class="md">DFIR teaching notes and updates</span></span></a></div><div class="mpcol"><div class="mphead">Evaluate</div><a class="mlink" href="/sample.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="12" r="4"/><path d="M12 12h9l-2 2 2 2M11.5 12H21"/></svg></span><span><span class="mt">Sample lab</span><span class="md">A full case ZIP of real evidence</span></span></a><a class="mlink" href="/compare.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg></span><span><span class="mt">Compare</span><span class="md">Hand-built labs, public images, ranges and us</span></span></a><a class="mlink" href="/attack.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg></span><span><span class="mt">ATT&amp;CK coverage</span><span class="md">Which techniques the cases exercise</span></span></a><a class="mlink" href="/trust.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V6z"/></svg></span><span><span class="mt">Trust &amp; security</span><span class="md">Runs locally; no student data leaves</span></span></a><a class="mlink" href="/#faq"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-1 .5-1 1.2-1 2M12 17h.01"/></svg></span><span><span class="mt">FAQ</span><span class="md">Licensing, platforms, classroom use</span></span></a></div></div></div></div>
+      <a class="mnitem mnflat" href="/#pricing">Pricing</a>
+    </nav>
+    <div class="spacer"></div>
+    <a class="link navutil" href="https://account.redherrings.app/account" data-goatcounter-click="signin">Sign in</a>
+    <a class="btn navcta" href="/download.html" data-goatcounter-click="cta-trial-nav">Learn for free</a>
+    <button type="button" class="navburger" aria-label="Open menu" aria-expanded="false" aria-controls="mobilenav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+  </div>
+  <div class="mobilenav" id="mobilenav" hidden>
+    <a class="btn" href="/download.html" data-goatcounter-click="cta-trial-nav" style="display:flex;justify-content:center;margin-bottom:6px">Learn for free</a>
+    <div class="mnsection"><div class="mnsh">Platform</div><a class="mlink" href="/how.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h18v14H3z"/><path d="M8 21h8M12 17v4"/></svg></span><span><span class="mt">How it works</span><span class="md">One case, a different variant for everyone</span></span></a><a class="mlink" href="/cases.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16v12H4z"/><path d="M9 7V5h6v2"/></svg></span><span><span class="mt">Case library</span><span class="md">Dozens of verified forensics and IR cases</span></span></a><a class="mlink" href="/packs.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14l-1 13H6zM9 7a3 3 0 0 1 6 0"/></svg></span><span><span class="mt">Scenario packs</span><span class="md">Add-on case sets, the first in preparation</span></span></a><a class="mlink" href="/pathways.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V9a3 3 0 0 1 3-3h8M16 3l4 3-4 3"/></svg></span><span><span class="mt">Learning pathways</span><span class="md">From First Look to cert-prep capstone</span></span></a><a class="mlink" href="/courses.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-5 9 5-9 5zM7 11v5c0 1 2.5 2 5 2s5-1 5-2v-5"/></svg></span><span><span class="mt">Course packs</span><span class="md">A 14-week DF and an 8-week IR syllabus, ready to run</span></span></a><a class="mlink" href="/student-portal.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v12H4zM2 21h20"/></svg></span><span><span class="mt">Student portal &amp; LMS</span><span class="md">Answer in the browser, auto-grade, LTI passback</span></span></a></div><div class="mnsection"><div class="mnsh">Solutions</div><a class="mlink" href="/#pricing"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-5 9 5-9 5zM7 11v5c0 1 2.5 2 5 2s5-1 5-2v-5"/></svg></span><span><span class="mt">Educators</span><span class="md">One instructor, auto-graded labs</span></span></a><a class="mlink" href="/#pricing"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-5 9 5-9 5zM7 11v5c0 1 2.5 2 5 2s5-1 5-2v-5"/></svg></span><span><span class="mt">Departments</span><span class="md">Several instructors, every case</span></span></a><a class="mlink" href="/programs.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-5 9 5-9 5zM7 11v5c0 1 2.5 2 5 2s5-1 5-2v-5"/></svg></span><span><span class="mt">College and university programs</span><span class="md">Labs, syllabi and procurement for departments</span></span></a><a class="mlink" href="/#pricing-ind"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v12H4zM2 21h20"/></svg></span><span><span class="mt">Students</span><span class="md">Self-practice at the personal rate</span></span></a><a class="mlink" href="/security-teams.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0M17 11a3 3 0 0 0 0-6M21 20a6 6 0 0 0-5-5.9"/></svg></span><span><span class="mt">Security teams &amp; training</span><span class="md">45-minute incident drills, per seat</span></span></a><a class="mlink" href="/security-teams.html#plans"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-5 9 5-9 5zM7 11v5c0 1 2.5 2 5 2s5-1 5-2v-5"/></svg></span><span><span class="mt">Bootcamps &amp; training providers</span><span class="md">Team for paid cohorts, Pro to resell</span></span></a><a class="mlink" href="/contact.html?topic=enterprise"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14l-1 13H6zM9 7a3 3 0 0 1 6 0"/></svg></span><span><span class="mt">Enterprise &amp; government</span><span class="md">White-label, volume, procurement</span></span></a></div><div class="mnsection"><div class="mnsh">Resources</div><a class="mlink" href="/help.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-1 .5-1 1.2-1 2M12 17h.01"/></svg></span><span><span class="mt">Getting started</span><span class="md">Install, activate and run your first lab</span></span></a><a class="mlink" href="/tools.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 7a4 4 0 0 1-5 5l-6 6 2 2 6-6a4 4 0 0 1 5-5z"/></svg></span><span><span class="mt">Tool setup</span><span class="md">Autopsy, Volatility, Wireshark and more</span></span></a><a class="mlink" href="/resources.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h10l4 4v14H5zM14 3v5h5"/></svg></span><span><span class="mt">Free resources</span><span class="md">Forms, checklists, rubrics and syllabi</span></span></a><a class="mlink" href="/blog/"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h10l4 4v14H5zM14 3v5h5"/></svg></span><span><span class="mt">Blog</span><span class="md">DFIR teaching notes and updates</span></span></a><a class="mlink" href="/sample.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="12" r="4"/><path d="M12 12h9l-2 2 2 2M11.5 12H21"/></svg></span><span><span class="mt">Sample lab</span><span class="md">A full case ZIP of real evidence</span></span></a><a class="mlink" href="/compare.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg></span><span><span class="mt">Compare</span><span class="md">Hand-built labs, public images, ranges and us</span></span></a><a class="mlink" href="/attack.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg></span><span><span class="mt">ATT&amp;CK coverage</span><span class="md">Which techniques the cases exercise</span></span></a><a class="mlink" href="/trust.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V6z"/></svg></span><span><span class="mt">Trust &amp; security</span><span class="md">Runs locally; no student data leaves</span></span></a><a class="mlink" href="/#faq"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-1 .5-1 1.2-1 2M12 17h.01"/></svg></span><span><span class="mt">FAQ</span><span class="md">Licensing, platforms, classroom use</span></span></a></div>
+    <div class="mnsection"><a class="mnflat mnsolo" href="/#pricing">Pricing</a></div>
+    <div class="mnrow">
+      <a class="btn ghost" href="https://account.redherrings.app/account" data-goatcounter-click="signin">Sign in</a>
+      <a class="btn ghost" href="/student-portal.html">Student portal</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+  <article class="post">
+    <nav class="post-crumb"><a href="/">Home</a> / <a href="index.html">Blog</a></nav>
+    <header class="post-head"><h1>Windows Defender's Operational log: detections, updates and protection off</h1></header>
+    <p class="lede">Microsoft-Windows-Windows Defender/Operational is Defender's own account of a host: detections and the action taken, signature updates, scans, an hourly health report and changes to its protection. It dates the definitions a host had at any hour and shows when someone switched protection off.</p>
+    <div class="post-cover"><img src="../img/blog/windows-defender-operational-log-forensics.svg" alt="" width="1600" height="1000"></div>
+
+        <p>On a compromised Windows host, Security.evtx and System.evtx get opened first. Defender's Operational log belongs right after them. MsMpEng.exe writes it as SYSTEM, and it holds what Defender detected and did about it, scans, signature updates, an hourly health report, and changes to Defender's own configuration, including the one an intruder makes to turn real-time protection off.</p>
+
+    <p>The examples below come from a Windows host in a lab generated for this post (First Look: Accounts and Services in the Logs), read with python-evtx 0.8.1. They're routine background records, none that a case question asks about, and the names are fictional.</p>
+
+    <h2>Where it is</h2>
+    <p>The file is <code>C:\Windows\System32\winevt\Logs\Microsoft-Windows-Windows Defender%4Operational.evtx</code>. The <code>%4</code> stands for the slash in the channel name, <code>Microsoft-Windows-Windows Defender/Operational</code>. In Event Viewer it's under Applications and Services Logs &gt; Microsoft &gt; Windows &gt; Windows Defender &gt; Operational. The provider is <code>Microsoft-Windows-Windows Defender</code>, and all 1,200 records in this lab carry UserID <code>S-1-5-18</code>. The <code>Microsoft-Windows-Windows Defender%4WHC.evtx</code> beside it is 69,632 bytes here, an empty log.</p>
+
+    <h2>The event IDs</h2>
+    <p>Microsoft Learn's "Microsoft Defender Antivirus event IDs and error codes" page documents each one. The ones to know:</p>
+    <ul>
+      <li><strong>1116</strong> and <strong>1117</strong>: malware detected, and the action Defender took (<strong>1118</strong> when that action failed).</li>
+      <li><strong>1009</strong>: an item restored from quarantine. <strong>1013</strong>: detection history deleted.</li>
+      <li><strong>1000</strong>, <strong>1001</strong> and <strong>1002</strong>: a scan started, finished, or stopped before it finished.</li>
+      <li><strong>2000</strong> and <strong>2001</strong>: a signature update succeeded or failed. <strong>2002</strong> and <strong>2003</strong>: the same for the engine.</li>
+      <li><strong>1150</strong>: the client is running and healthy, reported hourly. <strong>1151</strong>: the health report itself, with versions, protection states and last scan times.</li>
+      <li><strong>5001</strong>: real-time protection disabled (5000: enabled). <strong>5007</strong>: configuration changed, old and new value. <strong>5010</strong> and <strong>5012</strong>: scanning for malware or viruses disabled. <strong>5013</strong>: tamper protection blocked a change.</li>
+    </ul>
+    <p>1116 and 1117 carry the fields you'll quote: Name (the threat), Severity, Category, Path, Detection Source, User as <code>Domain\User</code>, Process Name, and the Signature Version and Engine Version in force. 1117 adds Action (Clean, Quarantine, Remove, Allow, No action, Block). Read it before you write "Defender handled it": Microsoft notes that an 1117 with Allow means detected and not remediated.</p>
+    <figure class="fig">
+<pre tabindex="0"><code><span class="fig-cmd">$ python3 defender_log.py ids 'Microsoft-Windows-Windows Defender%4Operational.evtx'</span>
+1200 records, EventRecordID 2713 to 3912
+oldest 2025-01-23 18:53:59 UTC
+  1000    21
+  1001     5
+  1150   544
+  1151   544
+  2000    86</code></pre>
+      <figcaption>The oldest record is number 2713, so the log has wrapped, and 1,088 of 1,200 records are the hourly health pair. No detection, no configuration change: a quiet host.</figcaption>
+    </figure>
+
+    <h2>Versions and updates</h2>
+    <p>Each 2000 names the Current and Previous Signature Version, the Update Type (Full or Delta) and the Current and Previous Engine Version, so updates read as a chain. Don't mix up the three versions: platform (4.18.24090.11, <code>Product Version</code> in 2000), engine (1.1.24090.11) and security intelligence (1.422.x.0).</p>
+    <figure class="fig">
+<pre tabindex="0"><code>&lt;EventID Qualifiers=""&gt;1150&lt;/EventID&gt;
+&lt;TimeCreated SystemTime="2025-02-03 11:07:24.366163+00:00"&gt;&lt;/TimeCreated&gt;
+&lt;EventRecordID&gt;3277&lt;/EventRecordID&gt;
+...
+&lt;Data Name="Signature version"&gt;1.422.270.0&lt;/Data&gt;
+
+&lt;EventID Qualifiers=""&gt;2000&lt;/EventID&gt;
+&lt;TimeCreated SystemTime="2025-02-03 11:29:40.075474+00:00"&gt;&lt;/TimeCreated&gt;
+&lt;EventRecordID&gt;3279&lt;/EventRecordID&gt;
+...
+&lt;Data Name="Current Signature Version"&gt;1.422.273.0&lt;/Data&gt;
+&lt;Data Name="Previous Signature Version"&gt;1.422.270.0&lt;/Data&gt;
+&lt;Data Name="Domain"&gt;NT AUTHORITY&lt;/Data&gt;
+&lt;Data Name="User"&gt;SYSTEM&lt;/Data&gt;
+&lt;Data Name="Signature Type Index"&gt;1&lt;/Data&gt;
+&lt;Data Name="Signature Type"&gt;%%800&lt;/Data&gt;
+&lt;Data Name="Update Type Index"&gt;2&lt;/Data&gt;
+&lt;Data Name="Update Type"&gt;%%804&lt;/Data&gt;
+&lt;Data Name="Current Engine Version"&gt;1.1.24090.11&lt;/Data&gt;</code></pre>
+      <figcaption>At 11:07 the hourly 1150 names 1.422.270.0. At 11:29:40 a 2000 moves the host to 1.422.273.0. The 2000 dates the switch exactly.</figcaption>
+    </figure>
+    <p>A second 2000 follows within a millisecond with Signature Type Index 2, so count updates on one index (43 here). python-evtx prints what's stored, so Signature Type and Update Type show references like <code>%%800</code> and <code>%%804</code>. Read the Index field beside each.</p>
+    <p>The 1151 written half a millisecond after each 1150 carries protection states and the last scans:</p>
+    <figure class="fig">
+<pre tabindex="0"><code>&lt;EventID Qualifiers=""&gt;1151&lt;/EventID&gt;
+&lt;TimeCreated SystemTime="2025-02-03 11:07:24.366779+00:00"&gt;&lt;/TimeCreated&gt;
+...
+&lt;Data Name="AVSignature version"&gt;1.422.270.0&lt;/Data&gt;
+&lt;Data Name="RTP state"&gt;%%901&lt;/Data&gt;
+&lt;Data Name="Last quick scan age"&gt;2&lt;/Data&gt;
+&lt;Data Name="AV signature creation time"&gt;2/3/2025 12:50:49 AM&lt;/Data&gt;
+&lt;Data Name="Last quick scan start time"&gt;1/31/2025 5:54:01 PM&lt;/Data&gt;
+&lt;Data Name="Last quick scan source"&gt;2&lt;/Data&gt;
+&lt;Data Name="Last full scan start time"&gt;1/1/1601 12:00:00 AM&lt;/Data&gt;
+&lt;Data Name="Last full scan source"&gt;0&lt;/Data&gt;</code></pre>
+      <figcaption>Text times inside 1151 are UTC in US format. The quick scan is the 1000 and 1001 pair of 31 January (source 2, system initiated); 1/1/1601 is an empty FILETIME, and source 0 means no full scan has run.</figcaption>
+    </figure>
+
+    <h2>What it proves</h2>
+    <p><strong>What Defender saw and did.</strong> A 1116 puts a threat at Path, under Process Name, as User; the 1117 says what Defender did. Whether the file ran is a question for Prefetch, Amcache or 4688. Before you call a host clean, look for a 1013: detection history deleted.</p>
+    <p><strong>Which definitions it had at a given time.</strong> Take the last 2000 before your timestamp. Microsoft Learn lists engine and security intelligence versions by release date. On a full image, the SOFTWARE hive's <code>Microsoft\Windows Defender\Signature Updates</code> key (AVSignatureVersion, EngineVersion, SignaturesLastUpdated) should agree with the last 2000.</p>
+    <p><strong>That it was running.</strong> 1150 comes every hour. A gap means MsMpEng.exe wasn't writing, and the System log says why:</p>
+    <figure class="fig">
+<pre tabindex="0"><code><span class="fig-cmd">$ python3 defender_log.py gaps 'Microsoft-Windows-Windows Defender%4Operational.evtx'</span>
+2025-01-31 20:53:59 -&gt; 23:07:24  2:13:25.142902
+<span class="fig-cmd">$ python3 defender_log.py list System.evtx 1074 6006 6005 | grep 2025-01-31</span>
+2025-01-31 21:45:24 1074
+2025-01-31 21:45:27 6006
+2025-01-31 21:58:09 6005</code></pre>
+      <figcaption>The log's one gap over 61 minutes brackets a restart: shutdown at 21:45, boot at 21:58. The first 1150 came 69 minutes after boot: the heartbeat finds the outage, the System log times it.</figcaption>
+    </figure>
+    <p><strong>That protection was turned off.</strong> <code>Set-MpPreference -DisableRealtimeMonitoring $true</code> is a configuration change: look for a 5007 with the old and new value and a 5001 as real-time protection goes off. A real 5007 cited in the product's notes reads <code>HKLM\SOFTWARE\Microsoft\Windows Defender\Features\Controls\278 = 0x0</code>, a registry path and a DWORD. Microsoft says to review an unexpected 5007 as possible malware. With tamper protection on, the change is blocked and a 5013 names the setting. Take the 5001's second to the Security log's process creations to find who did it.</p>
+
+    <h2>Traps</h2>
+    <ul>
+      <li><strong>It wraps.</strong> The real Windows 10 log the product's notes describe held 1,262 records in 1 MB. Here 1,200 cover about three weeks, so an older detection is gone. Collect it early.</li>
+      <li><strong>A 1000 with no 1001 is normal.</strong> Only 5 of 21 scan starts here have a 1001, and in that real log 4 of 20 did. A stopped scan writes 1002.</li>
+      <li><strong>Signature age counts from the release.</strong> Microsoft computes it from the update's release date. AV signature creation time above is 00:50 UTC; this host's 2000 installed that version at 07:40:01.</li>
+    </ul>
+
+    <h2>Reading it</h2>
+    <p>The figures come from a short python-evtx script; its core:</p>
+<pre tabindex="0"><code>from datetime import datetime, timedelta
+import xml.etree.ElementTree as ET
+import Evtx.Evtx as evtx
+
+E = "{http://schemas.microsoft.com/win/2004/08/events/event}"
+
+def events(path):
+    with evtx.Evtx(path) as log:
+        for rec in log.records():
+            s = ET.fromstring(rec.xml()).find(E + "System")
+            yield (int(s.find(E + "EventRecordID").text), int(s.find(E + "EventID").text),
+                   datetime.fromisoformat(s.find(E + "TimeCreated").get("SystemTime")))</code></pre>
+    <p>On Windows, <code>Get-WinEvent</code> reads a collected file through the Path key:</p>
+<pre tabindex="0"><code>Get-WinEvent -FilterHashtable @{Path='.\Microsoft-Windows-Windows Defender%4Operational.evtx';
+    Id=1116,1117,1013,5001,5007,5010,5012,5013} -Oldest |
+    Select-Object TimeCreated, Id, Message</code></pre>
+    <p>EvtxECmd takes the whole folder (<code>EvtxECmd.exe -d ...\winevt\Logs --csv out</code>); filter the EventId column and read the PayloadData columns.</p>
+
+    <h2>In the Windows cases</h2>
+    <p>Every Windows host with event logs in Red Herrings 1.18 ships Defender's Operational log beside Security, System, Application and Group Policy's Operational log. Its records follow the host's boots in the System log: the hourly 1150 and 1151, 2000 pairs climbing to the version in the SOFTWARE hive's Signature Updates key, a full update with a 2002 at an engine release, a scan start every 26 hours, and the newest 1,200 records kept. Where someone turns real-time protection off, a 5007 and 5001 follow the command by seconds. Versions follow Microsoft's published release dates, and each student's host, versions and times are their own.</p>
+
+    <div class="cta">
+      <strong>Put a Defender log in front of your class</strong>
+      <p style="margin:8px 0 14px">The First Look cases are free, and a 30-day trial adds a medium and a hard case in each discipline. It runs on your machine and generates a different host for every student.</p>
+      <div class="cta-row">
+        <a class="btn" href="../try.html" data-goatcounter-click="cta-trial-blog">Try a sample case</a>
+        <a class="btn ghost" href="../cases.html">Browse the Windows cases</a>
+      </div>
+    </div>
+    <section class="related">
+      <h2>More teaching notes</h2>
+      <div class="rel-grid">
+      <a class="rel" href="group-policy-operational-log-forensics.html">
+        <div class="cover"><img src="../img/blog/group-policy-operational-log-forensics.svg" alt="" width="1600" height="1000" loading="lazy" decoding="async"></div>
+        <span class="cat c-windows">Windows forensics</span>
+        <h3>The Group Policy Operational log: a domain member's heartbeat</h3>
+      </a>
+      <a class="rel" href="evtxecmd-windows-event-log-timeline.html">
+        <div class="cover"><img src="../img/blog/evtxecmd-windows-event-log-timeline.svg" alt="" width="1600" height="1000" loading="lazy" decoding="async"></div>
+        <span class="cat c-tool">Tool guide</span>
+        <h3>Turn Windows event logs into a timeline with EvtxECmd</h3>
+      </a>
+      <a class="rel" href="detect-lateral-movement-windows-event-logs.html">
+        <div class="cover"><img src="../img/blog/detect-lateral-movement-windows-event-logs.svg" alt="" width="1600" height="1000" loading="lazy" decoding="async"></div>
+        <span class="cat c-windows">Windows forensics</span>
+        <h3>Detecting lateral movement in Windows event logs: the 4624 to 4688 pivot</h3>
+      </a>
+      </div>
+    </section>
+  </article>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="ftop">
+      <div class="fbrand">
+        <div class="brand"><a href="/" aria-label="Red Herrings home" style="display:inline-flex;align-items:center;gap:8px;text-decoration:none"><img src="/favicon.svg" alt="" width="22" height="22" style="display:block" /><span style="font-size:16px">Red Herrings</span></a></div>
+        <p>Real Evidence. Real Skills. Real Fast.</p>
+        <p class="fsmall">Runs locally on Windows and Linux. Student data stays on your machine, or on your institution's own server when you connect an LMS.</p>
+        <a class="fmail" href="/contact.html">Contact us</a> &middot; <span class="fsmall">sales@redherrings.app</span>
+      </div>
+      <div class="fcol">
+        <h2>Product</h2>
+        <a href="/how.html">How it works</a>
+        <a href="/cases.html">All cases</a>
+        <a href="/pathways.html">Learning pathways</a>
+        <a href="/courses.html">Course packs</a>
+        <a href="/programs.html">For college programs</a>
+        <a href="/attack.html">MITRE ATT&amp;CK coverage</a>
+        <a href="/student-portal.html">Student portal &amp; LMS</a>
+        <a href="/packs.html">Scenario packs</a>
+        <a href="/#pricing">Pricing</a>
+      </div>
+      <div class="fcol">
+        <h2>Resources</h2>
+        <a href="/help.html">Help &amp; getting started</a>
+        <a href="/tools.html">Tools &amp; setup</a>
+        <a href="/resources.html">Free resources</a>
+        <a href="/press.html">Press kit</a>
+        <a href="/blog/">Blog</a>
+        <a href="/compare.html">Compare</a>
+        <a href="/#faq">FAQ</a>
+        <a href="/trust.html">Trust &amp; security</a>
+        <a href="/verify.html">Verify a certificate</a>
+        <a href="/download.html">Download</a>
+        <a href="/contact.html">Contact</a>
+      </div>
+    </div>
+    <div class="fbottom">
+      <span>&copy; 2026 Red Herrings, a product of The Competence Collective, LLC. Prices in USD; institutional purchase orders welcome.</span>
+      <nav class="flegal" aria-label="Legal">
+        <a href="/privacy.html">Privacy</a>
+        <a href="/terms.html">Terms</a>
+        <a href="/eula.html">License agreement</a>
+        <a href="/refund.html">Refund</a>
+        <a href="/accessibility.html">Accessibility</a>
+      </nav>
+    </div>
+  </div>
+</footer>
+<script data-goatcounter="https://redherrings.goatcounter.com/count" async src="https://gc.zgo.at/count.v5.js" crossorigin="anonymous" integrity="sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ"></script>
+<script src="../nav.js" defer></script>
+</body>
+</html>

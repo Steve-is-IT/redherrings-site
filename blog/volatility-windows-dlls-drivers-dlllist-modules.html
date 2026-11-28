@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loaded DLLs and drivers in Volatility 3: dlllist, modules and ldrmodules | Red Herrings</title>
+<meta name="description" content="Read loaded DLLs and drivers with Volatility 3&#x27;s dlllist, modules and ldrmodules, and check each module&#x27;s path, SizeOfImage and TimeDateStamp against Winbindex.">
+<link rel="canonical" href="https://redherrings.app/blog/volatility-windows-dlls-drivers-dlllist-modules.html">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#D42A2A">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#D42A2A">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Loaded DLLs and drivers in Volatility 3: dlllist, modules and ldrmodules">
+<meta property="og:description" content="Read loaded DLLs and drivers with Volatility 3&#x27;s dlllist, modules and ldrmodules, and check each module&#x27;s path, SizeOfImage and TimeDateStamp against Winbindex.">
+<meta property="og:url" content="https://redherrings.app/blog/volatility-windows-dlls-drivers-dlllist-modules.html">
+<meta property="og:image" content="https://redherrings.app/img/og/blog/volatility-windows-dlls-drivers-dlllist-modules-71fe78b9.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Loaded DLLs and drivers in Volatility 3: dlllist, modules and ldrmodules. Red Herrings blog.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://redherrings.app/img/og/blog/volatility-windows-dlls-drivers-dlllist-modules-71fe78b9.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="../site.css">
+<link rel="stylesheet" href="../blog.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","headline":"Loaded DLLs and drivers in Volatility 3: dlllist, modules and ldrmodules","description":"Read loaded DLLs and drivers with Volatility 3's dlllist, modules and ldrmodules, and check each module's path, SizeOfImage and TimeDateStamp against Winbindex.","datePublished":"2026-11-28","author":{"@type":"Organization","name":"Red Herrings"},"publisher":{"@type":"Organization","name":"Red Herrings"},"mainEntityOfPage":"https://redherrings.app/blog/volatility-windows-dlls-drivers-dlllist-modules.html"}
+</script>
+</head>
+<body>
+<header>
+  <a class="annc" href="/cases.html#first-look" data-goatcounter-click="annc-free"><span class="annc-lg">Anyone can run the <strong>First Look cases</strong> free, no account and no watermark. <span class="annc-go">Open a First Look case &rarr;</span></span><span class="annc-sm"><strong>First Look cases</strong> &middot; free, no account. <span class="annc-go">Open one &rarr;</span></span></a>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="wrap nav">
+    <a class="brand" href="/" aria-label="Red Herrings home">
+      <img class="brandlogo" src="/img/brand/lockup.png" alt="Red Herrings" style="height:38px;width:auto;display:block" />
+    </a>
+    <nav class="mainnav" aria-label="Primary">
+      <div class="mnitem haspanel"><button type="button" class="mntrig" aria-expanded="false">Platform <svg class="mncaret" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 3.5L5 6.5L8 3.5"/></svg></button><div class="megapanel"><div class="mpcols"><div class="mpcol"><div class="mphead">Product</div><a class="mlink" href="/how.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h18v14H3z"/><path d="M8 21h8M12 17v4"/></svg></span><span><span class="mt">How it works</span><span class="md">One case, a different variant for everyone</span></span></a><a class="mlink" href="/cases.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16v12H4z"/><path d="M9 7V5h6v2"/></svg></span><span><span class="mt">Case library</span><span class="md">Dozens of verified forensics and IR cases</span></span></a><a class="mlink" href="/packs.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14l-1 13H6zM9 7a3 3 0 0 1 6 0"/></svg></span><span><span class="mt">Scenario packs</span><span class="md">Add-on case sets, the first in preparation</span></span></a></div><div class="mpcol"><div class="mphead">Teaching</div><a class="mlink" href="/pathways.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V9a3 3 0 0 1 3-3h8M16 3l4 3-4 3"/></svg></span><span><span class="mt">Learning pathways</span><span class="md">From First Look to cert-prep capstone</span></span></a><a class="mlink" href="/courses.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-5 9 5-9 5zM7 11v5c0 1 2.5 2 5 2s5-1 5-2v-5"/></svg></span><span><span class="mt">Course packs</span><span class="md">A 14-week DF and an 8-week IR syllabus, ready to run</span></span></a><a class="mlink" href="/student-portal.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v12H4zM2 21h20"/></svg></span><span><span class="mt">Student portal &amp; LMS</span><span class="md">Answer in the browser, auto-grade, LTI passback</span></span></a></div></div><a class="mppromo" href="/try.html"><span class="eye">Try it live</span><strong>Work two cases in your browser</strong><span class="pd">An EDR alert and a USB registry key. Press a button to see a different variant. Nothing to install.</span><span class="pc"><span>EDR alert</span><span>USB registry</span></span><span class="go">Open the demo &rarr;</span></a></div></div><div class="mnitem haspanel"><button type="button" class="mntrig" aria-expanded="false">Solutions <svg class="mncaret" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 3.5L5 6.5L8 3.5"/></svg></button><div class="megapanel nopromo"><div class="mpcols"><div class="mpcol"><div class="mphead">Who it's for</div><a class="mlink" href="/#pricing"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-5 9 5-9 5zM7 11v5c0 1 2.5 2 5 2s5-1 5-2v-5"/></svg></span><span><span class="mt">Educators</span><span class="md">One instructor, auto-graded labs</span></span></a><a class="mlink" href="/#pricing"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-5 9 5-9 5zM7 11v5c0 1 2.5 2 5 2s5-1 5-2v-5"/></svg></span><span><span class="mt">Departments</span><span class="md">Several instructors, every case</span></span></a><a class="mlink" href="/programs.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-5 9 5-9 5zM7 11v5c0 1 2.5 2 5 2s5-1 5-2v-5"/></svg></span><span><span class="mt">College and university programs</span><span class="md">Labs, syllabi and procurement for departments</span></span></a><a class="mlink" href="/#pricing-ind"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v12H4zM2 21h20"/></svg></span><span><span class="mt">Students</span><span class="md">Self-practice at the personal rate</span></span></a></div><div class="mpcol"><div class="mphead">Organizations</div><a class="mlink" href="/security-teams.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0M17 11a3 3 0 0 0 0-6M21 20a6 6 0 0 0-5-5.9"/></svg></span><span><span class="mt">Security teams &amp; training</span><span class="md">45-minute incident drills, per seat</span></span></a><a class="mlink" href="/security-teams.html#plans"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-5 9 5-9 5zM7 11v5c0 1 2.5 2 5 2s5-1 5-2v-5"/></svg></span><span><span class="mt">Bootcamps &amp; training providers</span><span class="md">Team for paid cohorts, Pro to resell</span></span></a><a class="mlink" href="/contact.html?topic=enterprise"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14l-1 13H6zM9 7a3 3 0 0 1 6 0"/></svg></span><span><span class="mt">Enterprise &amp; government</span><span class="md">White-label, volume, procurement</span></span></a></div></div></div></div><div class="mnitem haspanel"><button type="button" class="mntrig" aria-expanded="false">Resources <svg class="mncaret" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 3.5L5 6.5L8 3.5"/></svg></button><div class="megapanel nopromo"><div class="mpcols"><div class="mpcol"><div class="mphead">Learn</div><a class="mlink" href="/help.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-1 .5-1 1.2-1 2M12 17h.01"/></svg></span><span><span class="mt">Getting started</span><span class="md">Install, activate and run your first lab</span></span></a><a class="mlink" href="/tools.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 7a4 4 0 0 1-5 5l-6 6 2 2 6-6a4 4 0 0 1 5-5z"/></svg></span><span><span class="mt">Tool setup</span><span class="md">Autopsy, Volatility, Wireshark and more</span></span></a><a class="mlink" href="/resources.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h10l4 4v14H5zM14 3v5h5"/></svg></span><span><span class="mt">Free resources</span><span class="md">Forms, checklists, rubrics and syllabi</span></span></a><a class="mlink" href="/blog/"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h10l4 4v14H5zM14 3v5h5"/></svg></span><span><span class="mt">Blog</span><span class="md">DFIR teaching notes and updates</span></span></a></div><div class="mpcol"><div class="mphead">Evaluate</div><a class="mlink" href="/sample.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="12" r="4"/><path d="M12 12h9l-2 2 2 2M11.5 12H21"/></svg></span><span><span class="mt">Sample lab</span><span class="md">A full case ZIP of real evidence</span></span></a><a class="mlink" href="/compare.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg></span><span><span class="mt">Compare</span><span class="md">Hand-built labs, public images, ranges and us</span></span></a><a class="mlink" href="/attack.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg></span><span><span class="mt">ATT&amp;CK coverage</span><span class="md">Which techniques the cases exercise</span></span></a><a class="mlink" href="/trust.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V6z"/></svg></span><span><span class="mt">Trust &amp; security</span><span class="md">Runs locally; no student data leaves</span></span></a><a class="mlink" href="/#faq"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-1 .5-1 1.2-1 2M12 17h.01"/></svg></span><span><span class="mt">FAQ</span><span class="md">Licensing, platforms, classroom use</span></span></a></div></div></div></div>
+      <a class="mnitem mnflat" href="/#pricing">Pricing</a>
+    </nav>
+    <div class="spacer"></div>
+    <a class="link navutil" href="https://account.redherrings.app/account" data-goatcounter-click="signin">Sign in</a>
+    <a class="btn navcta" href="/download.html" data-goatcounter-click="cta-trial-nav">Learn for free</a>
+    <button type="button" class="navburger" aria-label="Open menu" aria-expanded="false" aria-controls="mobilenav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+  </div>
+  <div class="mobilenav" id="mobilenav" hidden>
+    <a class="btn" href="/download.html" data-goatcounter-click="cta-trial-nav" style="display:flex;justify-content:center;margin-bottom:6px">Learn for free</a>
+    <div class="mnsection"><div class="mnsh">Platform</div><a class="mlink" href="/how.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h18v14H3z"/><path d="M8 21h8M12 17v4"/></svg></span><span><span class="mt">How it works</span><span class="md">One case, a different variant for everyone</span></span></a><a class="mlink" href="/cases.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16v12H4z"/><path d="M9 7V5h6v2"/></svg></span><span><span class="mt">Case library</span><span class="md">Dozens of verified forensics and IR cases</span></span></a><a class="mlink" href="/packs.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14l-1 13H6zM9 7a3 3 0 0 1 6 0"/></svg></span><span><span class="mt">Scenario packs</span><span class="md">Add-on case sets, the first in preparation</span></span></a><a class="mlink" href="/pathways.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V9a3 3 0 0 1 3-3h8M16 3l4 3-4 3"/></svg></span><span><span class="mt">Learning pathways</span><span class="md">From First Look to cert-prep capstone</span></span></a><a class="mlink" href="/courses.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-5 9 5-9 5zM7 11v5c0 1 2.5 2 5 2s5-1 5-2v-5"/></svg></span><span><span class="mt">Course packs</span><span class="md">A 14-week DF and an 8-week IR syllabus, ready to run</span></span></a><a class="mlink" href="/student-portal.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v12H4zM2 21h20"/></svg></span><span><span class="mt">Student portal &amp; LMS</span><span class="md">Answer in the browser, auto-grade, LTI passback</span></span></a></div><div class="mnsection"><div class="mnsh">Solutions</div><a class="mlink" href="/#pricing"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-5 9 5-9 5zM7 11v5c0 1 2.5 2 5 2s5-1 5-2v-5"/></svg></span><span><span class="mt">Educators</span><span class="md">One instructor, auto-graded labs</span></span></a><a class="mlink" href="/#pricing"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-5 9 5-9 5zM7 11v5c0 1 2.5 2 5 2s5-1 5-2v-5"/></svg></span><span><span class="mt">Departments</span><span class="md">Several instructors, every case</span></span></a><a class="mlink" href="/programs.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-5 9 5-9 5zM7 11v5c0 1 2.5 2 5 2s5-1 5-2v-5"/></svg></span><span><span class="mt">College and university programs</span><span class="md">Labs, syllabi and procurement for departments</span></span></a><a class="mlink" href="/#pricing-ind"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v12H4zM2 21h20"/></svg></span><span><span class="mt">Students</span><span class="md">Self-practice at the personal rate</span></span></a><a class="mlink" href="/security-teams.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0M17 11a3 3 0 0 0 0-6M21 20a6 6 0 0 0-5-5.9"/></svg></span><span><span class="mt">Security teams &amp; training</span><span class="md">45-minute incident drills, per seat</span></span></a><a class="mlink" href="/security-teams.html#plans"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-5 9 5-9 5zM7 11v5c0 1 2.5 2 5 2s5-1 5-2v-5"/></svg></span><span><span class="mt">Bootcamps &amp; training providers</span><span class="md">Team for paid cohorts, Pro to resell</span></span></a><a class="mlink" href="/contact.html?topic=enterprise"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14l-1 13H6zM9 7a3 3 0 0 1 6 0"/></svg></span><span><span class="mt">Enterprise &amp; government</span><span class="md">White-label, volume, procurement</span></span></a></div><div class="mnsection"><div class="mnsh">Resources</div><a class="mlink" href="/help.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-1 .5-1 1.2-1 2M12 17h.01"/></svg></span><span><span class="mt">Getting started</span><span class="md">Install, activate and run your first lab</span></span></a><a class="mlink" href="/tools.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 7a4 4 0 0 1-5 5l-6 6 2 2 6-6a4 4 0 0 1 5-5z"/></svg></span><span><span class="mt">Tool setup</span><span class="md">Autopsy, Volatility, Wireshark and more</span></span></a><a class="mlink" href="/resources.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h10l4 4v14H5zM14 3v5h5"/></svg></span><span><span class="mt">Free resources</span><span class="md">Forms, checklists, rubrics and syllabi</span></span></a><a class="mlink" href="/blog/"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h10l4 4v14H5zM14 3v5h5"/></svg></span><span><span class="mt">Blog</span><span class="md">DFIR teaching notes and updates</span></span></a><a class="mlink" href="/sample.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="12" r="4"/><path d="M12 12h9l-2 2 2 2M11.5 12H21"/></svg></span><span><span class="mt">Sample lab</span><span class="md">A full case ZIP of real evidence</span></span></a><a class="mlink" href="/compare.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg></span><span><span class="mt">Compare</span><span class="md">Hand-built labs, public images, ranges and us</span></span></a><a class="mlink" href="/attack.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg></span><span><span class="mt">ATT&amp;CK coverage</span><span class="md">Which techniques the cases exercise</span></span></a><a class="mlink" href="/trust.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V6z"/></svg></span><span><span class="mt">Trust &amp; security</span><span class="md">Runs locally; no student data leaves</span></span></a><a class="mlink" href="/#faq"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-1 .5-1 1.2-1 2M12 17h.01"/></svg></span><span><span class="mt">FAQ</span><span class="md">Licensing, platforms, classroom use</span></span></a></div>
+    <div class="mnsection"><a class="mnflat mnsolo" href="/#pricing">Pricing</a></div>
+    <div class="mnrow">
+      <a class="btn ghost" href="https://account.redherrings.app/account" data-goatcounter-click="signin">Sign in</a>
+      <a class="btn ghost" href="/student-portal.html">Student portal</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+  <article class="post">
+    <nav class="post-crumb"><a href="/">Home</a> / <a href="index.html">Blog</a></nav>
+    <header class="post-head"><h1>Loaded DLLs and drivers in Volatility 3: dlllist, modules and ldrmodules</h1></header>
+    <p class="lede">Volatility 3's windows.dlllist and windows.modules list every DLL a process loaded and every driver the kernel loaded, with the address, size and path of each. Check those against the real files for the image's Windows build and a module that doesn't belong stands out.</p>
+    <div class="post-cover"><img src="../img/blog/volatility-windows-dlls-drivers-dlllist-modules.svg" alt="" width="1600" height="1000"></div>
+
+    <p>Every Windows process keeps a list of the DLLs it loaded, and the kernel keeps one of its drivers. Volatility 3 prints them with <code>windows.dlllist</code> and <code>windows.modules</code>. On a clean host that's thousands of System32 rows, and the job is finding the one that doesn't fit.</p>
+
+    <p>The output below comes from a Windows 10 22H2 memory image in a lab generated for this post, read with Volatility 3 2.28.2 and pefile 2024.8.26. Every example is a stock Windows process or driver.</p>
+
+    <h2>dlllist: one process's modules</h2>
+    <p><code>windows.dlllist</code> walks each process's loader list in load order (the PEB's InLoadOrderModuleList). Each row gives <code>Base</code>, where the module is mapped; <code>Size</code>, the SizeOfImage in the loader entry; <code>Name</code>; <code>Path</code>; and <code>LoadTime</code> in UTC. <code>--pid</code> picks processes, <code>--name</code> takes a regular expression, and <code>--dump</code> writes each listed module to a file. Here's lsass.exe, other columns hidden:</p>
+    <figure class="fig">
+<pre tabindex="0"><code><span class="fig-cmd">$ vol -r pretty --hide-columns pid process loadcount file -f memory.dmp windows.dlllist --pid 904</span>
+Volatility 3 Framework 2.28.2
+  |           Base |     Size |                     Name |                                         Path |                       LoadTime
+* | 0x7ff76e840000 |  0x12000 |                lsass.exe |                C:\Windows\System32\lsass.exe | 2025-06-11 18:18:30.000000 UTC
+* | 0x7ffd708f0000 | 0x1f8000 |                ntdll.dll |                C:\Windows\SYSTEM32\ntdll.dll | 2025-06-11 18:18:31.000000 UTC
+* | 0x7ffd56110000 |  0xc2000 |             KERNEL32.DLL |             C:\Windows\System32\KERNEL32.DLL | 2025-06-11 18:18:31.000000 UTC
+...
+* | 0x7ffd6b540000 | 0x1a7000 |               lsasrv.dll |               C:\Windows\System32\lsasrv.dll | 2025-06-11 18:18:31.000000 UTC
+...</code></pre>
+      <figcaption>lsass.exe started at 18:18:30 (pslist's CreateTime), and its DLLs loaded within a second of it.</figcaption>
+    </figure>
+    <p>Read <code>LoadTime</code> against the process's start: a DLL that arrived hours later was loaded on demand, and something asked for it. Read <code>Base</code> across processes: ntdll.dll sits at <code>0x7ffd708f0000</code> in all 57 processes that list it here, so a copy at another address stands out.</p>
+
+    <h2>modules: the kernel's drivers</h2>
+    <p><code>windows.modules</code> reads the kernel's PsLoadedModuleList and prints <code>Offset</code>, <code>Base</code>, <code>Size</code>, <code>Name</code>, <code>Path</code> and <code>File output</code>. <code>--name</code> matches a substring, <code>--base</code> picks one module and <code>--dump</code> extracts.</p>
+    <figure class="fig">
+<pre tabindex="0"><code><span class="fig-cmd">$ vol -r pretty --hide-columns offset file -f memory.dmp windows.modules</span>
+  |           Base |      Size |                      Name |                                                                                         Path
+* | 0xf80735800000 | 0x1046000 |              ntoskrnl.exe |                                                            \SystemRoot\system32\ntoskrnl.exe
+...
+* | 0xf80737b80000 |   0x5a000 |              WdFilter.sys |                                                 \SystemRoot\system32\drivers\wd\WdFilter.sys
+...
+* | 0xf807381ab000 |  0x2ed000 |                 tcpip.sys |                                                       \SystemRoot\System32\drivers\tcpip.sys
+...
+* | 0xf80739e26000 |    0xc000 |                swenum.sys | \SystemRoot\System32\DriverStore\FileRepository\swenum.inf_amd64_16a14542b63c02af\swenum.sys
+...</code></pre>
+      <figcaption>Kernel paths start at <code>\SystemRoot</code>. Defender's WdFilter.sys lives in <code>drivers\wd</code>, and swenum.sys loads from its package folder in the DriverStore.</figcaption>
+    </figure>
+    <p>All 105 drivers here load from under <code>\SystemRoot\System32</code>. A DriverStore folder name ends in a hash of the driver package and changes when an update replaces the package, so the right name depends on the build too.</p>
+
+    <h2>Where it loaded from</h2>
+    <p>When a program loads a DLL by name alone, Windows uses its own copy of a known DLL (listed under <code>HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\KnownDLLs</code>) and otherwise searches the program's own folder before System32. Microsoft's DLL security page names the risk: an attacker who controls a folder on that path "can place a malicious copy of the DLL in that directory", which it calls DLL preloading or binary planting. So check any system DLL name in a program's own folder, and anything under a user profile.</p>
+    <p>A first sweep:</p>
+<pre tabindex="0"><code>vol -f memory.dmp windows.dlllist | grep -i -v 'C:\\Windows\\System32\\'</code></pre>
+    <p>On this image it also returns stock rows: Defender's MsMpEng.exe and its DLLs from <code>C:\ProgramData\Microsoft\Windows Defender\Platform\4.18.24090.11-0</code>, the versioned Platform folder Microsoft's Defender docs describe, comctl32.dll from WinSxS, and the shell hosts in <code>C:\Windows\SystemApps</code>. Per-user installs are normal too: the OneDrive sync app installs under <code>%localappdata%</code> by default.</p>
+
+    <h2>Size and stamp against the real file</h2>
+    <p>SizeOfImage is "the size (in bytes) of the image, including all headers, as the image is loaded in memory", and both plugins print it as <code>Size</code>. TimeDateStamp is defined as seconds since 1970, but Windows 10 is built reproducibly and Microsoft sets the field to a hash of the binary (Raymond Chen, The Old New Thing). On a Windows file it's an ID with one fixed value per version, which makes it the sharper check.</p>
+    <p>Pin the build first. <code>windows.registry.printkey --key "Microsoft\Windows NT\CurrentVersion"</code> gives CurrentBuild 19045, DisplayVersion 22H2 and UBR 5198, and Microsoft lists 19045.5198 as KB5046714, released November 21, 2024.</p>
+    <p>Then look the file up in Winbindex (winbindex.m417z.com), which indexes the files in Microsoft's update packages with their header values (<code>virtualSize</code> is SizeOfImage, <code>timestamp</code> is TimeDateStamp). For KB5046714 it lists ntdll.dll 10.0.19041.5007 (a file an update doesn't change keeps its older version) with SizeOfImage 0x1F8000 and TimeDateStamp 0x688F8C4B. Dump the module and read its header:</p>
+    <figure class="fig">
+<pre tabindex="0"><code><span class="fig-cmd">$ vol -r pretty --hide-columns pid process loadcount -f memory.dmp windows.dlllist --pid 904 --name ntdll --dump</span>
+  |           Base |     Size |      Name |                          Path |                       LoadTime |                                        File output
+* | 0x7ffd708f0000 | 0x1f8000 | ntdll.dll | C:\Windows\SYSTEM32\ntdll.dll | 2025-06-11 18:18:31.000000 UTC | pid.904.ntdll.dll.0x230298a0900.0x7ffd708f0000.dmp
+<span class="fig-cmd">$ python3 -c 'import sys,pefile; pe=pefile.PE(sys.argv[1]); print(hex(pe.FILE_HEADER.TimeDateStamp), hex(pe.OPTIONAL_HEADER.SizeOfImage))' pid.904.ntdll.dll.0x230298a0900.0x7ffd708f0000.dmp</span>
+0x688f8c4b 0x1f8000</code></pre>
+      <figcaption>The header in memory matches Winbindex's ntdll.dll 10.0.19041.5007.</figcaption>
+    </figure>
+    <p>As a date, 0x688F8C4B is August 3, 2025, months after that update shipped: the hash showing through. The kernel's stamp, in <code>windows.info</code>, is <code>PE TimeDateStamp Sun Jul 30 19:44:45 2028</code>: 0x6E2F622D, Winbindex's ntoskrnl.exe 10.0.19041.5198. Winbindex's 10.0.19041.5072 and 10.0.19041.5129 builds of it have the same SizeOfImage (0x1046000) and other stamps, so a matching size proves little alone. A system file whose stamp matches nothing the build's updates shipped needs explaining. Defender's platform and Store apps carry their own versions.</p>
+
+    <h2>Unlinked DLLs: ldrmodules</h2>
+    <p>dlllist sees only the load-order list. <code>windows.malware.ldrmodules</code> (formerly <code>windows.ldrmodules</code>) starts from memory instead. It walks the process's VADs, keeps each region that begins with an MZ header, and reports whether that base is in each of the PEB's three loader lists (<code>InLoad</code>, <code>InInit</code>, <code>InMem</code>) and what file the region maps (<code>MappedPath</code>). Unlink a DLL from the load-order list and dlllist stops printing it, but the mapping stays, so ldrmodules shows it with False under <code>InLoad</code>. A PE copied into private memory maps no file, and its <code>MappedPath</code> reads N/A.</p>
+    <figure class="fig">
+<pre tabindex="0"><code><span class="fig-cmd">$ vol -r pretty --hide-columns pid process -f memory.dmp windows.malware.ldrmodules --pid 904</span>
+  |           Base | InLoad | InInit | InMem |                                 MappedPath
+...
+* | 0x7ff76e840000 |   True |  False |  True |                \Windows\System32\lsass.exe
+...
+* | 0x7ffd708f0000 |   True |   True |  True |                \Windows\SYSTEM32\ntdll.dll
+...</code></pre>
+      <figcaption>lsass.exe's own image is the only row in this process with a False.</figcaption>
+    </figure>
+    <p>In every stock process in this image, the process's own executable reads True, False, True and every DLL is True in all three. That's the baseline. For drivers, <code>windows.modscan</code> scans memory for module structures instead of walking PsLoadedModuleList. Its rows with a kernel-range Base are the same 105 drivers; rows with bases like <code>0x72006b0073</code> aren't kernel addresses, so drop them before you compare.</p>
+
+    <h2>Traps</h2>
+    <ul>
+      <li><code>SYSTEM32</code> and <code>System32</code> share one list. Microsoft says "Do not assume case sensitivity": compare paths case-insensitively.</li>
+      <li>dlllist writes <code>C:\Windows\...</code>, ldrmodules <code>\Windows\...</code> and modules <code>\SystemRoot\...</code>. Normalize before you join them.</li>
+      <li>A Windows file's TimeDateStamp isn't a link time. Keep it off the timeline.</li>
+    </ul>
+
+    <h2>In the Windows cases</h2>
+    <p>Red Herrings 1.18.0 gives every module in a Windows memory image the SizeOfImage and TimeDateStamp of a real file for the host's build. Windows files take Winbindex's values at the profile's update revision (Windows 10 22H2 at 19045.5198, Windows 11 at 22621.4601, Server 2019 at 17763.6640), Chrome's files those of Google's Chrome for Testing build, and OneDrive.exe those of Microsoft's installer. The loader entries, mapped headers and kernel module list share each stamp, as does Amcache's LinkDate where a case ships Amcache. A Server 2019 image loads no file that build doesn't ship, and inbox driver packages sit only in DriverStore folders read from Microsoft's install media.</p>
+
+    <div class="cta">
+      <strong>Put a memory image in front of your class</strong>
+      <p style="margin:8px 0 14px">The First Look cases are free, and a 30-day trial adds a medium and a hard case in each discipline. It runs on your machine and generates a different host for every student.</p>
+      <div class="cta-row">
+        <a class="btn" href="../try.html" data-goatcounter-click="cta-trial-blog">Try a sample case</a>
+        <a class="btn ghost" href="../cases.html">Browse the Windows cases</a>
+      </div>
+    </div>
+    <section class="related">
+      <h2>More teaching notes</h2>
+      <div class="rel-grid">
+      <a class="rel" href="volatility-3-memory-forensics-getting-started.html">
+        <div class="cover"><img src="../img/blog/volatility-3-memory-forensics-getting-started.svg" alt="" width="1600" height="1000" loading="lazy" decoding="async"></div>
+        <span class="cat c-tool">Tool guide</span>
+        <h3>Getting started with memory forensics in Volatility 3</h3>
+      </a>
+      <a class="rel" href="registry-explorer-windows-registry-forensics.html">
+        <div class="cover"><img src="../img/blog/registry-explorer-windows-registry-forensics.svg" alt="" width="1600" height="1000" loading="lazy" decoding="async"></div>
+        <span class="cat c-tool">Tool guide</span>
+        <h3>Read the Windows registry with Registry Explorer</h3>
+      </a>
+      <a class="rel" href="prefetch-forensics-pecmd-walkthrough.html">
+        <div class="cover"><img src="../img/blog/prefetch-forensics-pecmd-walkthrough.svg" alt="" width="1600" height="1000" loading="lazy" decoding="async"></div>
+        <span class="cat c-tool">Tool guide</span>
+        <h3>Windows Prefetch forensics: a PECmd walkthrough</h3>
+      </a>
+      </div>
+    </section>
+  </article>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="ftop">
+      <div class="fbrand">
+        <div class="brand"><a href="/" aria-label="Red Herrings home" style="display:inline-flex;align-items:center;gap:8px;text-decoration:none"><img src="/favicon.svg" alt="" width="22" height="22" style="display:block" /><span style="font-size:16px">Red Herrings</span></a></div>
+        <p>Real Evidence. Real Skills. Real Fast.</p>
+        <p class="fsmall">Runs locally on Windows and Linux. Student data stays on your machine, or on your institution's own server when you connect an LMS.</p>
+        <a class="fmail" href="/contact.html">Contact us</a> &middot; <span class="fsmall">sales@redherrings.app</span>
+      </div>
+      <div class="fcol">
+        <h2>Product</h2>
+        <a href="/how.html">How it works</a>
+        <a href="/cases.html">All cases</a>
+        <a href="/pathways.html">Learning pathways</a>
+        <a href="/courses.html">Course packs</a>
+        <a href="/programs.html">For college programs</a>
+        <a href="/attack.html">MITRE ATT&amp;CK coverage</a>
+        <a href="/student-portal.html">Student portal &amp; LMS</a>
+        <a href="/packs.html">Scenario packs</a>
+        <a href="/#pricing">Pricing</a>
+      </div>
+      <div class="fcol">
+        <h2>Resources</h2>
+        <a href="/help.html">Help &amp; getting started</a>
+        <a href="/tools.html">Tools &amp; setup</a>
+        <a href="/resources.html">Free resources</a>
+        <a href="/press.html">Press kit</a>
+        <a href="/blog/">Blog</a>
+        <a href="/compare.html">Compare</a>
+        <a href="/#faq">FAQ</a>
+        <a href="/trust.html">Trust &amp; security</a>
+        <a href="/verify.html">Verify a certificate</a>
+        <a href="/download.html">Download</a>
+        <a href="/contact.html">Contact</a>
+      </div>
+    </div>
+    <div class="fbottom">
+      <span>&copy; 2026 Red Herrings, a product of The Competence Collective, LLC. Prices in USD; institutional purchase orders welcome.</span>
+      <nav class="flegal" aria-label="Legal">
+        <a href="/privacy.html">Privacy</a>
+        <a href="/terms.html">Terms</a>
+        <a href="/eula.html">License agreement</a>
+        <a href="/refund.html">Refund</a>
+        <a href="/accessibility.html">Accessibility</a>
+      </nav>
+    </div>
+  </div>
+</footer>
+<script data-goatcounter="https://redherrings.goatcounter.com/count" async src="https://gc.zgo.at/count.v5.js" crossorigin="anonymous" integrity="sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ"></script>
+<script src="../nav.js" defer></script>
+</body>
+</html>

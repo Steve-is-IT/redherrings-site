@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Read TLS certificates from a packet capture with Wireshark and tshark | Red Herrings</title>
+<meta name="description" content="Read TLS certificates in a pcap with Wireshark and tshark: the TLS 1.2 chain, TLS 1.3 and SSLKEYLOGFILE, x509 fields, and how far C2 certificate signs go.">
+<link rel="canonical" href="https://redherrings.app/blog/tls-certificates-in-a-packet-capture.html">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#D42A2A">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#D42A2A">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Read TLS certificates from a packet capture with Wireshark and tshark">
+<meta property="og:description" content="Read TLS certificates in a pcap with Wireshark and tshark: the TLS 1.2 chain, TLS 1.3 and SSLKEYLOGFILE, x509 fields, and how far C2 certificate signs go.">
+<meta property="og:url" content="https://redherrings.app/blog/tls-certificates-in-a-packet-capture.html">
+<meta property="og:image" content="https://redherrings.app/img/og/blog/tls-certificates-in-a-packet-capture-1b93b2a6.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Read TLS certificates from a packet capture with Wireshark and tshark. Red Herrings blog.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://redherrings.app/img/og/blog/tls-certificates-in-a-packet-capture-1b93b2a6.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="../site.css">
+<link rel="stylesheet" href="../blog.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","headline":"Read TLS certificates from a packet capture with Wireshark and tshark","description":"Read TLS certificates in a pcap with Wireshark and tshark: the TLS 1.2 chain, TLS 1.3 and SSLKEYLOGFILE, x509 fields, and how far C2 certificate signs go.","datePublished":"2026-11-28","author":{"@type":"Organization","name":"Red Herrings"},"publisher":{"@type":"Organization","name":"Red Herrings"},"mainEntityOfPage":"https://redherrings.app/blog/tls-certificates-in-a-packet-capture.html"}
+</script>
+</head>
+<body>
+<header>
+  <a class="annc" href="/cases.html#first-look" data-goatcounter-click="annc-free"><span class="annc-lg">Anyone can run the <strong>First Look cases</strong> free, no account and no watermark. <span class="annc-go">Open a First Look case &rarr;</span></span><span class="annc-sm"><strong>First Look cases</strong> &middot; free, no account. <span class="annc-go">Open one &rarr;</span></span></a>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="wrap nav">
+    <a class="brand" href="/" aria-label="Red Herrings home">
+      <img class="brandlogo" src="/img/brand/lockup.png" alt="Red Herrings" style="height:38px;width:auto;display:block" />
+    </a>
+    <nav class="mainnav" aria-label="Primary">
+      <div class="mnitem haspanel"><button type="button" class="mntrig" aria-expanded="false">Platform <svg class="mncaret" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 3.5L5 6.5L8 3.5"/></svg></button><div class="megapanel"><div class="mpcols"><div class="mpcol"><div class="mphead">Product</div><a class="mlink" href="/how.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h18v14H3z"/><path d="M8 21h8M12 17v4"/></svg></span><span><span class="mt">How it works</span><span class="md">One case, a different variant for everyone</span></span></a><a class="mlink" href="/cases.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16v12H4z"/><path d="M9 7V5h6v2"/></svg></span><span><span class="mt">Case library</span><span class="md">Dozens of verified forensics and IR cases</span></span></a><a class="mlink" href="/packs.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14l-1 13H6zM9 7a3 3 0 0 1 6 0"/></svg></span><span><span class="mt">Scenario packs</span><span class="md">Add-on case sets, the first in preparation</span></span></a></div><div class="mpcol"><div class="mphead">Teaching</div><a class="mlink" href="/pathways.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V9a3 3 0 0 1 3-3h8M16 3l4 3-4 3"/></svg></span><span><span class="mt">Learning pathways</span><span class="md">From First Look to cert-prep capstone</span></span></a><a class="mlink" href="/courses.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-5 9 5-9 5zM7 11v5c0 1 2.5 2 5 2s5-1 5-2v-5"/></svg></span><span><span class="mt">Course packs</span><span class="md">A 14-week DF and an 8-week IR syllabus, ready to run</span></span></a><a class="mlink" href="/student-portal.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v12H4zM2 21h20"/></svg></span><span><span class="mt">Student portal &amp; LMS</span><span class="md">Answer in the browser, auto-grade, LTI passback</span></span></a></div></div><a class="mppromo" href="/try.html"><span class="eye">Try it live</span><strong>Work two cases in your browser</strong><span class="pd">An EDR alert and a USB registry key. Press a button to see a different variant. Nothing to install.</span><span class="pc"><span>EDR alert</span><span>USB registry</span></span><span class="go">Open the demo &rarr;</span></a></div></div><div class="mnitem haspanel"><button type="button" class="mntrig" aria-expanded="false">Solutions <svg class="mncaret" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 3.5L5 6.5L8 3.5"/></svg></button><div class="megapanel nopromo"><div class="mpcols"><div class="mpcol"><div class="mphead">Who it's for</div><a class="mlink" href="/#pricing"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-5 9 5-9 5zM7 11v5c0 1 2.5 2 5 2s5-1 5-2v-5"/></svg></span><span><span class="mt">Educators</span><span class="md">One instructor, auto-graded labs</span></span></a><a class="mlink" href="/#pricing"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-5 9 5-9 5zM7 11v5c0 1 2.5 2 5 2s5-1 5-2v-5"/></svg></span><span><span class="mt">Departments</span><span class="md">Several instructors, every case</span></span></a><a class="mlink" href="/programs.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-5 9 5-9 5zM7 11v5c0 1 2.5 2 5 2s5-1 5-2v-5"/></svg></span><span><span class="mt">College and university programs</span><span class="md">Labs, syllabi and procurement for departments</span></span></a><a class="mlink" href="/#pricing-ind"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v12H4zM2 21h20"/></svg></span><span><span class="mt">Students</span><span class="md">Self-practice at the personal rate</span></span></a></div><div class="mpcol"><div class="mphead">Organizations</div><a class="mlink" href="/security-teams.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0M17 11a3 3 0 0 0 0-6M21 20a6 6 0 0 0-5-5.9"/></svg></span><span><span class="mt">Security teams &amp; training</span><span class="md">45-minute incident drills, per seat</span></span></a><a class="mlink" href="/security-teams.html#plans"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-5 9 5-9 5zM7 11v5c0 1 2.5 2 5 2s5-1 5-2v-5"/></svg></span><span><span class="mt">Bootcamps &amp; training providers</span><span class="md">Team for paid cohorts, Pro to resell</span></span></a><a class="mlink" href="/contact.html?topic=enterprise"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14l-1 13H6zM9 7a3 3 0 0 1 6 0"/></svg></span><span><span class="mt">Enterprise &amp; government</span><span class="md">White-label, volume, procurement</span></span></a></div></div></div></div><div class="mnitem haspanel"><button type="button" class="mntrig" aria-expanded="false">Resources <svg class="mncaret" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 3.5L5 6.5L8 3.5"/></svg></button><div class="megapanel nopromo"><div class="mpcols"><div class="mpcol"><div class="mphead">Learn</div><a class="mlink" href="/help.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-1 .5-1 1.2-1 2M12 17h.01"/></svg></span><span><span class="mt">Getting started</span><span class="md">Install, activate and run your first lab</span></span></a><a class="mlink" href="/tools.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 7a4 4 0 0 1-5 5l-6 6 2 2 6-6a4 4 0 0 1 5-5z"/></svg></span><span><span class="mt">Tool setup</span><span class="md">Autopsy, Volatility, Wireshark and more</span></span></a><a class="mlink" href="/resources.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h10l4 4v14H5zM14 3v5h5"/></svg></span><span><span class="mt">Free resources</span><span class="md">Forms, checklists, rubrics and syllabi</span></span></a><a class="mlink" href="/blog/"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h10l4 4v14H5zM14 3v5h5"/></svg></span><span><span class="mt">Blog</span><span class="md">DFIR teaching notes and updates</span></span></a></div><div class="mpcol"><div class="mphead">Evaluate</div><a class="mlink" href="/sample.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="12" r="4"/><path d="M12 12h9l-2 2 2 2M11.5 12H21"/></svg></span><span><span class="mt">Sample lab</span><span class="md">A full case ZIP of real evidence</span></span></a><a class="mlink" href="/compare.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg></span><span><span class="mt">Compare</span><span class="md">Hand-built labs, public images, ranges and us</span></span></a><a class="mlink" href="/attack.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg></span><span><span class="mt">ATT&amp;CK coverage</span><span class="md">Which techniques the cases exercise</span></span></a><a class="mlink" href="/trust.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V6z"/></svg></span><span><span class="mt">Trust &amp; security</span><span class="md">Runs locally; no student data leaves</span></span></a><a class="mlink" href="/#faq"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-1 .5-1 1.2-1 2M12 17h.01"/></svg></span><span><span class="mt">FAQ</span><span class="md">Licensing, platforms, classroom use</span></span></a></div></div></div></div>
+      <a class="mnitem mnflat" href="/#pricing">Pricing</a>
+    </nav>
+    <div class="spacer"></div>
+    <a class="link navutil" href="https://account.redherrings.app/account" data-goatcounter-click="signin">Sign in</a>
+    <a class="btn navcta" href="/download.html" data-goatcounter-click="cta-trial-nav">Learn for free</a>
+    <button type="button" class="navburger" aria-label="Open menu" aria-expanded="false" aria-controls="mobilenav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+  </div>
+  <div class="mobilenav" id="mobilenav" hidden>
+    <a class="btn" href="/download.html" data-goatcounter-click="cta-trial-nav" style="display:flex;justify-content:center;margin-bottom:6px">Learn for free</a>
+    <div class="mnsection"><div class="mnsh">Platform</div><a class="mlink" href="/how.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h18v14H3z"/><path d="M8 21h8M12 17v4"/></svg></span><span><span class="mt">How it works</span><span class="md">One case, a different variant for everyone</span></span></a><a class="mlink" href="/cases.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16v12H4z"/><path d="M9 7V5h6v2"/></svg></span><span><span class="mt">Case library</span><span class="md">Dozens of verified forensics and IR cases</span></span></a><a class="mlink" href="/packs.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14l-1 13H6zM9 7a3 3 0 0 1 6 0"/></svg></span><span><span class="mt">Scenario packs</span><span class="md">Add-on case sets, the first in preparation</span></span></a><a class="mlink" href="/pathways.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V9a3 3 0 0 1 3-3h8M16 3l4 3-4 3"/></svg></span><span><span class="mt">Learning pathways</span><span class="md">From First Look to cert-prep capstone</span></span></a><a class="mlink" href="/courses.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-5 9 5-9 5zM7 11v5c0 1 2.5 2 5 2s5-1 5-2v-5"/></svg></span><span><span class="mt">Course packs</span><span class="md">A 14-week DF and an 8-week IR syllabus, ready to run</span></span></a><a class="mlink" href="/student-portal.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v12H4zM2 21h20"/></svg></span><span><span class="mt">Student portal &amp; LMS</span><span class="md">Answer in the browser, auto-grade, LTI passback</span></span></a></div><div class="mnsection"><div class="mnsh">Solutions</div><a class="mlink" href="/#pricing"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-5 9 5-9 5zM7 11v5c0 1 2.5 2 5 2s5-1 5-2v-5"/></svg></span><span><span class="mt">Educators</span><span class="md">One instructor, auto-graded labs</span></span></a><a class="mlink" href="/#pricing"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-5 9 5-9 5zM7 11v5c0 1 2.5 2 5 2s5-1 5-2v-5"/></svg></span><span><span class="mt">Departments</span><span class="md">Several instructors, every case</span></span></a><a class="mlink" href="/programs.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-5 9 5-9 5zM7 11v5c0 1 2.5 2 5 2s5-1 5-2v-5"/></svg></span><span><span class="mt">College and university programs</span><span class="md">Labs, syllabi and procurement for departments</span></span></a><a class="mlink" href="/#pricing-ind"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v12H4zM2 21h20"/></svg></span><span><span class="mt">Students</span><span class="md">Self-practice at the personal rate</span></span></a><a class="mlink" href="/security-teams.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0M17 11a3 3 0 0 0 0-6M21 20a6 6 0 0 0-5-5.9"/></svg></span><span><span class="mt">Security teams &amp; training</span><span class="md">45-minute incident drills, per seat</span></span></a><a class="mlink" href="/security-teams.html#plans"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-5 9 5-9 5zM7 11v5c0 1 2.5 2 5 2s5-1 5-2v-5"/></svg></span><span><span class="mt">Bootcamps &amp; training providers</span><span class="md">Team for paid cohorts, Pro to resell</span></span></a><a class="mlink" href="/contact.html?topic=enterprise"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14l-1 13H6zM9 7a3 3 0 0 1 6 0"/></svg></span><span><span class="mt">Enterprise &amp; government</span><span class="md">White-label, volume, procurement</span></span></a></div><div class="mnsection"><div class="mnsh">Resources</div><a class="mlink" href="/help.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-1 .5-1 1.2-1 2M12 17h.01"/></svg></span><span><span class="mt">Getting started</span><span class="md">Install, activate and run your first lab</span></span></a><a class="mlink" href="/tools.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 7a4 4 0 0 1-5 5l-6 6 2 2 6-6a4 4 0 0 1 5-5z"/></svg></span><span><span class="mt">Tool setup</span><span class="md">Autopsy, Volatility, Wireshark and more</span></span></a><a class="mlink" href="/resources.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h10l4 4v14H5zM14 3v5h5"/></svg></span><span><span class="mt">Free resources</span><span class="md">Forms, checklists, rubrics and syllabi</span></span></a><a class="mlink" href="/blog/"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h10l4 4v14H5zM14 3v5h5"/></svg></span><span><span class="mt">Blog</span><span class="md">DFIR teaching notes and updates</span></span></a><a class="mlink" href="/sample.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="12" r="4"/><path d="M12 12h9l-2 2 2 2M11.5 12H21"/></svg></span><span><span class="mt">Sample lab</span><span class="md">A full case ZIP of real evidence</span></span></a><a class="mlink" href="/compare.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg></span><span><span class="mt">Compare</span><span class="md">Hand-built labs, public images, ranges and us</span></span></a><a class="mlink" href="/attack.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg></span><span><span class="mt">ATT&amp;CK coverage</span><span class="md">Which techniques the cases exercise</span></span></a><a class="mlink" href="/trust.html"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V6z"/></svg></span><span><span class="mt">Trust &amp; security</span><span class="md">Runs locally; no student data leaves</span></span></a><a class="mlink" href="/#faq"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-1 .5-1 1.2-1 2M12 17h.01"/></svg></span><span><span class="mt">FAQ</span><span class="md">Licensing, platforms, classroom use</span></span></a></div>
+    <div class="mnsection"><a class="mnflat mnsolo" href="/#pricing">Pricing</a></div>
+    <div class="mnrow">
+      <a class="btn ghost" href="https://account.redherrings.app/account" data-goatcounter-click="signin">Sign in</a>
+      <a class="btn ghost" href="/student-portal.html">Student portal</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+  <article class="post">
+    <nav class="post-crumb"><a href="/">Home</a> / <a href="index.html">Blog</a></nav>
+    <header class="post-head"><h1>Read TLS certificates from a packet capture with Wireshark and tshark</h1></header>
+    <p class="lede">A TLS 1.2 handshake carries the server's certificate chain in the clear, and Wireshark decodes all of it. TLS 1.3 encrypts that message, so without the session keys you're left with the name the client asked for.</p>
+    <div class="post-cover"><img src="../img/blog/tls-certificates-in-a-packet-capture.svg" alt="" width="1600" height="1000"></div>
+
+    <p>A workstation's HTTPS payloads are out of reach without keys. Its handshakes aren't. In TLS 1.2 the server's certificate chain crosses the wire before encryption starts. In TLS 1.3 it's encrypted, and the ClientHello's server name is what's left. Both are easy to over-read: a certificate says a lot about who issued it and little about who runs the server.</p>
+    <p>The case examples are background traffic in a Windows workstation's capture from a lab generated for this post. The self-signed ones come from a loopback capture made with OpenSSL 3.0.13. All were read with tshark 4.2.2.</p>
+
+    <h2>What crosses the wire in the clear</h2>
+    <p>TLS 1.2 runs unencrypted (RFC 5246, 6.1) until each side sends ChangeCipherSpec. Before that you can read the ClientHello with its Server Name Indication (SNI), the ServerHello and the Certificate message: the server's certificate first, then each one that signed the one before it. The root can be left out (RFC 5246, 7.4.2).</p>
+    <p>In TLS 1.3, "All handshake messages after the ServerHello are now encrypted" (RFC 8446, 1.2). Those records carry an outer content type of 23 (RFC 8446, 5.2), so Wireshark labels the certificate flight Application Data. A resumed TLS 1.2 session is the third case: the client presents a session ticket and the server answers without a Certificate (RFC 5077, 3.1). The lab capture has all three:</p>
+    <figure class="fig">
+<pre tabindex="0"><code><span class="fig-cmd">$ tshark -r capture.pcap -Y 'tcp.stream in {2,6,16} &amp;&amp; tls.handshake.type in {1,2,11}' \</span>
+<span class="fig-cmd">    -T fields -e tcp.stream -e frame.number -e _ws.col.Info</span>
+2       130     Client Hello (SNI=www.google.com)
+2       132     Server Hello, Change Cipher Spec
+6       358     Client Hello (SNI=activity.windows.com)
+6       360     Server Hello
+6       362     Certificate, Server Key Exchange, Server Hello Done
+16      1092    Client Hello (SNI=activity.windows.com)
+16      1094    Server Hello, New Session Ticket, Change Cipher Spec, Encrypted Handshake Message</code></pre>
+      <figcaption>Stream 2, a browser on TLS 1.3, shows no certificate. Stream 6, a Windows service on TLS 1.2, carries its chain in frame 362. Stream 16 resumes with the same server and carries none.</figcaption>
+    </figure>
+    <p>To read a TLS 1.2 server's certificate, find the first full handshake to it.</p>
+
+    <h2>Reading the chain</h2>
+    <p>In Wireshark, <code>tls.handshake.type == 11</code> finds every readable Certificate message. Expand each certificate's signedCertificate. Fields follow X.509's order (RFC 5280, 4.1), so issuer comes before subject. tshark prints the tree with <code>-O tls</code>:</p>
+    <figure class="fig">
+<pre tabindex="0"><code><span class="fig-cmd">$ tshark -r capture.pcap -Y 'frame.number == 362' -O tls |</span>
+<span class="fig-cmd">    grep -E 'serialNumber|rdnSequence: |utcTime: |Timestamp \(|dNSName: |cA:' |</span>
+<span class="fig-cmd">    sed 's/^ *//'</span>
+serialNumber: 0x330131e6a1d0894e01f92ad61c00000131e6a1
+rdnSequence: 3 items (id-at-commonName=Microsoft Azure RSA TLS Issuing CA 07,id-at-organizationName=Microsoft Corporation,id-at-countryName=US)
+utcTime: 2025-01-19 11:14:56 (UTC)
+utcTime: 2025-07-18 11:14:56 (UTC)
+rdnSequence: 5 items (id-at-commonName=activity.windows.com,id-at-organizationName=Microsoft Corporation,id-at-localityName=Redmond,id-at-stateOrProvinceName=WA,id-at-countryName=US)
+Signed Certificate Timestamp (Google 'Argon2025h2' log)
+Signed Certificate Timestamp (DigiCert Yeti2025 Log)
+Signed Certificate Timestamp (Sectigo 'Sabre2025h2')
+dNSName: activity.windows.com
+serialNumber: 0x0a43a9509b01352f899579ec7208ba50
+rdnSequence: 4 items (id-at-commonName=DigiCert Global Root G2,id-at-organizationalUnitName=www.digicert.com,id-at-organizationName=DigiCert Inc,id-at-countryName=US)
+utcTime: 2023-06-08 00:00:00 (UTC)
+utcTime: 2026-08-25 23:59:59 (UTC)
+rdnSequence: 3 items (id-at-commonName=Microsoft Azure RSA TLS Issuing CA 07,id-at-organizationName=Microsoft Corporation,id-at-countryName=US)
+cA: True</code></pre>
+      <figcaption>The leaf for activity.windows.com, then its issuing CA, signed by DigiCert Global Root G2 and marked as a CA.</figcaption>
+    </figure>
+    <p>That's an ordinary public chain: a leaf whose SAN names the host, valid 180 days, with signed certificate timestamps (SCTs, RFC 6962) from three Certificate Transparency logs, then the issuing CA. For a table, use <code>-T fields</code> and check the names on your build with <code>tshark -G fields | grep -i x509</code>:</p>
+    <ul>
+      <li><code>tls.handshake.extensions_server_name</code>: the SNI (ClientHello).</li>
+      <li><code>x509ce.dNSName</code>: each SAN name.</li>
+      <li><code>x509af.serialNumber</code>: the serial, as hex.</li>
+      <li><code>x509af.utcTime</code>: notBefore and notAfter. Dates from 2050 on use <code>x509af.generalizedTime</code> (RFC 5280, 4.1.2.5).</li>
+      <li><code>x509sat.printableString</code> and <code>x509sat.uTF8String</code>: name strings, issuer's first. Microsoft's are PrintableString and the OpenSSL certificate below has UTF8String, so pull both.</li>
+    </ul>
+    <p>Two traps. <code>x509af.issuer</code> and <code>x509af.subject</code> print <code>0</code>, an ASN.1 choice index. And every certificate's values share one comma-separated cell, leaf first. For one certificate whole, select it in Wireshark, use Export Selected Packet Bytes and read the file with <code>openssl x509 -inform DER -noout -text</code>.</p>
+
+    <h2>TLS 1.3 and the key log</h2>
+    <p>Without keys, TLS 1.3 gives you the SNI and no certificate. RFC 6066 makes the SNI optional and bars IP addresses from it. With Encrypted Client Hello (RFC 9849), the outer ClientHello carries a public name and the real one is encrypted.</p>
+    <p>Firefox, Chrome and curl write session secrets to the file named in <code>SSLKEYLOGFILE</code>, and Wireshark decrypts with it through the (Pre)-Master-Secret log filename preference, <code>tls.keylog_file</code>. An RSA private key doesn't work for TLS 1.3 (Wireshark wiki, TLS). You'll only have a key log if someone set it on the client beforehand. Here's a self-signed certificate made for this post, reached over TLS 1.2 and TLS 1.3 with an SNI it doesn't cover:</p>
+<pre tabindex="0"><code>openssl req -x509 -newkey rsa:2048 -nodes -keyout key.pem -out cert.pem -days 14 \
+    -subj "/CN=srv01.example" -addext "subjectAltName=DNS:srv01.example"
+dumpcap -q -i lo -f "tcp port 4443" -w own.pcapng &amp;
+openssl s_server -accept 127.0.0.1:4443 -cert cert.pem -key key.pem -www -quiet &amp;
+echo | openssl s_client -connect 127.0.0.1:4443 -servername cdn.example.net -tls1_2
+echo | openssl s_client -connect 127.0.0.1:4443 -servername cdn.example.net -tls1_3 -keylogfile keys.log</code></pre>
+    <figure class="fig">
+<pre tabindex="0"><code><span class="fig-cmd">$ tshark -r own.pcapng -Y 'tls.handshake.type == 11' -T fields -e frame.number \</span>
+<span class="fig-cmd">    -e x509sat.uTF8String -e x509ce.dNSName</span>
+6       srv01.example,srv01.example     srv01.example
+<span class="fig-cmd">$ tshark -r own.pcapng -o tls.keylog_file:keys.log -Y 'tls.handshake.type == 11' \</span>
+<span class="fig-cmd">    -T fields -e frame.number -e x509ce.dNSName -e x509af.serialNumber -e x509af.utcTime</span>
+6       srv01.example   7bad50e5635f58206c59f8cee448f5a9a4987b2c        2026-11-28 03:21:56 (UTC),2026-12-12 03:21:56 (UTC)
+21      srv01.example   7bad50e5635f58206c59f8cee448f5a9a4987b2c        2026-11-28 03:21:56 (UTC),2026-12-12 03:21:56 (UTC)</code></pre>
+      <figcaption>Without keys only frame 6, the TLS 1.2 handshake, has a certificate. With keys.log, TLS 1.3's frame 21 has it too.</figcaption>
+    </figure>
+
+    <h2>Public CA, self-signed or freshly issued</h2>
+    <p>Each signal can mislead alone.</p>
+    <ul>
+      <li><strong>Issuer equals subject.</strong> A self-signed certificate has the same issuer and subject and verifies with its own key (RFC 5280, 3.2). Frame 6's <code>srv01.example,srv01.example</code> is the issuer's CN, then the subject's. Remote Desktop's default certificate is self-signed too (Microsoft Learn, KB 3042780). It means no public CA issued it, nothing more.</li>
+      <li><strong>A SAN that doesn't match the SNI.</strong> Clients match the requested name against SAN dNSName entries, never the CN, and a wildcard covers one label (RFC 9525), so the lab's <code>*.events.data.microsoft.com</code> leaf fits <code>v20.events.data.microsoft.com</code>. A completed session with a mismatch means the client didn't check. <code>openssl s_client</code> carries on after verification errors by default, so both connections above finished. No SNI, nothing to compare.</li>
+      <li><strong>Very short validity.</strong> Short is normal: Let's Encrypt issues 90-day certificates (six-day on request), and the CA/Browser Forum's Baseline Requirements cap public ones issued from 15 March 2026 at 200 days, 47 by 2029. Compare notBefore with the capture: a certificate issued hours before the first connection dates the setup, though Let's Encrypt advises renewing at 60 days, so recent is routine there.</li>
+      <li><strong>Odd serials.</strong> The Baseline Requirements make a public CA's serial non-sequential, above zero and at least 64 bits of CSPRNG output, so serial 1 or a counting serial didn't come from one. The reverse proves nothing: <code>openssl req -x509</code> picks a large random serial by default (20 bytes above).</li>
+      <li><strong>A public chain.</strong> It clears nobody: anyone who owns a domain can get a trusted Let's Encrypt certificate free. Public leaves are logged (RFC 6962), so a Certificate Transparency search on the name shows its issuance history.</li>
+    </ul>
+
+    <h2>In the network cases</h2>
+    <p>Red Herrings captures open every TLS conversation with a real handshake that fits the client. On a Windows host, Chrome and Edge speak TLS 1.3 and Windows services TLS 1.2 through Schannel, which resumes later connections from a session ticket. Since 1.18 the sites they reach over TLS 1.2 send public-CA chains: a leaf for the SNI, then the real issuing CA's certificate (Let's Encrypt R11 or Microsoft Azure RSA TLS Issuing CA 07) byte for byte. Each leaf copies what real leaves of its CA and date carry (extensions, serial shape, validity, SCT logs), and every Certificate message opens in Wireshark without a malformed or expert warning. Each student's capture is their own.</p>
+
+    <div class="cta">
+      <strong>Put a real TLS handshake in front of your class</strong>
+      <p style="margin:8px 0 14px">The First Look cases are free, and a 30-day trial adds a medium and a hard case in each discipline. It runs on your machine and generates a different capture for every student.</p>
+      <div class="cta-row">
+        <a class="btn" href="../try.html" data-goatcounter-click="cta-trial-blog">Try a sample case</a>
+        <a class="btn ghost" href="../cases.html">Browse the network cases</a>
+      </div>
+    </div>
+    <section class="related">
+      <h2>More teaching notes</h2>
+      <div class="rel-grid">
+      <a class="rel" href="detect-c2-beaconing-packet-capture.html">
+        <div class="cover"><img src="../img/blog/detect-c2-beaconing-packet-capture.svg" alt="" width="1600" height="1000" loading="lazy" decoding="async"></div>
+        <span class="cat c-network">Network forensics</span>
+        <h3>Spotting C2 beaconing in a packet capture</h3>
+      </a>
+      <a class="rel" href="wireshark-for-beginners-packet-capture-basics.html">
+        <div class="cover"><img src="../img/blog/wireshark-for-beginners-packet-capture-basics.svg" alt="" width="1600" height="1000" loading="lazy" decoding="async"></div>
+        <span class="cat c-tool">Tool guide</span>
+        <h3>Wireshark for beginners: packet capture basics</h3>
+      </a>
+      <a class="rel" href="incident-response-exercise-edr-siem.html">
+        <div class="cover"><img src="../img/blog/incident-response-exercise-edr-siem.svg" alt="" width="1600" height="1000" loading="lazy" decoding="async"></div>
+        <span class="cat c-ir">Incident response</span>
+        <h3>Run an incident response exercise from real EDR and SIEM evidence</h3>
+      </a>
+      </div>
+    </section>
+  </article>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="ftop">
+      <div class="fbrand">
+        <div class="brand"><a href="/" aria-label="Red Herrings home" style="display:inline-flex;align-items:center;gap:8px;text-decoration:none"><img src="/favicon.svg" alt="" width="22" height="22" style="display:block" /><span style="font-size:16px">Red Herrings</span></a></div>
+        <p>Real Evidence. Real Skills. Real Fast.</p>
+        <p class="fsmall">Runs locally on Windows and Linux. Student data stays on your machine, or on your institution's own server when you connect an LMS.</p>
+        <a class="fmail" href="/contact.html">Contact us</a> &middot; <span class="fsmall">sales@redherrings.app</span>
+      </div>
+      <div class="fcol">
+        <h2>Product</h2>
+        <a href="/how.html">How it works</a>
+        <a href="/cases.html">All cases</a>
+        <a href="/pathways.html">Learning pathways</a>
+        <a href="/courses.html">Course packs</a>
+        <a href="/programs.html">For college programs</a>
+        <a href="/attack.html">MITRE ATT&amp;CK coverage</a>
+        <a href="/student-portal.html">Student portal &amp; LMS</a>
+        <a href="/packs.html">Scenario packs</a>
+        <a href="/#pricing">Pricing</a>
+      </div>
+      <div class="fcol">
+        <h2>Resources</h2>
+        <a href="/help.html">Help &amp; getting started</a>
+        <a href="/tools.html">Tools &amp; setup</a>
+        <a href="/resources.html">Free resources</a>
+        <a href="/press.html">Press kit</a>
+        <a href="/blog/">Blog</a>
+        <a href="/compare.html">Compare</a>
+        <a href="/#faq">FAQ</a>
+        <a href="/trust.html">Trust &amp; security</a>
+        <a href="/verify.html">Verify a certificate</a>
+        <a href="/download.html">Download</a>
+        <a href="/contact.html">Contact</a>
+      </div>
+    </div>
+    <div class="fbottom">
+      <span>&copy; 2026 Red Herrings, a product of The Competence Collective, LLC. Prices in USD; institutional purchase orders welcome.</span>
+      <nav class="flegal" aria-label="Legal">
+        <a href="/privacy.html">Privacy</a>
+        <a href="/terms.html">Terms</a>
+        <a href="/eula.html">License agreement</a>
+        <a href="/refund.html">Refund</a>
+        <a href="/accessibility.html">Accessibility</a>
+      </nav>
+    </div>
+  </div>
+</footer>
+<script data-goatcounter="https://redherrings.goatcounter.com/count" async src="https://gc.zgo.at/count.v5.js" crossorigin="anonymous" integrity="sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ"></script>
+<script src="../nav.js" defer></script>
+</body>
+</html>

@@ -15,6 +15,22 @@ BLOG = os.path.join(ROOT, "blog")
 
 # newest -> oldest
 POSTS = [
+    dict(slug="tls-certificates-in-a-packet-capture", cls="c-network", cat="Network forensics",
+         date="November 28, 2026", read="7 min read",
+         title="Read TLS certificates from a packet capture with Wireshark and tshark",
+         dek="TLS 1.2 sends the server's certificate chain in the clear and TLS 1.3 encrypts it. Pull the fields with tshark and learn which ones say anything about a C2 server."),
+    dict(slug="volatility-windows-dlls-drivers-dlllist-modules", cls="c-tool", cat="Tool guide",
+         date="November 28, 2026", read="7 min read",
+         title="Loaded DLLs and drivers in Volatility 3: dlllist, modules and ldrmodules",
+         dek="List a memory image's DLLs and drivers with Volatility 3, then check each one's folder, SizeOfImage and TimeDateStamp against the build it claims to be."),
+    dict(slug="windows-defender-operational-log-forensics", cls="c-windows", cat="Windows forensics",
+         date="November 28, 2026", read="7 min read",
+         title="Windows Defender's Operational log: detections, updates and protection off",
+         dek="Defender's own event log records what it caught, which signatures it had, when it scanned and when someone turned it off. Where it lives and how to read it."),
+    dict(slug="android-contacts2-db-forensics", cls="c-mobile", cat="Mobile forensics",
+         date="November 28, 2026", read="7 min read",
+         title="Android contacts2.db forensics: building a contact list from raw_contacts",
+         dek="Where Android keeps the address book, how raw_contacts, data and mimetypes join into a contact list, what the deleted flag and timestamps mean, and Google's groups."),
     dict(slug="linux-login-forensics-last-lastb-lastlog-utmpdump", cls="c-tool", cat="Tool guide",
          date="November 28, 2026", read="7 min read",
          title="Linux login forensics: last, lastb, lastlog and utmpdump",
