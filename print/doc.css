@@ -1,6 +1,6 @@
 @page{size:8.5in 11in;margin:0}
 :root{--accent:#e3362b;--navy:#0f1b2d;--ink:#111a26;--muted:#3e4a5a;--faint:#71809a;--line:#cfd8e4;--bg:#f3f6fa;--blue:#1f5fbf;
-  --sans:"Public Sans",Arial,sans-serif;--display:"Sora","Public Sans",Arial,sans-serif;--mono:"JetBrains Mono",Menlo,monospace}
+  --sans:"Public Sans",Arial,sans-serif;--display:"Archivo","Public Sans",Arial,sans-serif;--mono:"JetBrains Mono",Menlo,monospace}
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
 body{font-family:var(--sans);color:var(--ink);font-size:9.2pt;line-height:1.42;-webkit-print-color-adjust:exact;print-color-adjust:exact}
