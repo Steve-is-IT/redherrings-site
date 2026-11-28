@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Group Policy Operational log: a domain member's heartbeat | Red Herrings</title>
+<title>Group Policy Operational log: event IDs 4006, 5308 and 5312 | Red Herrings</title>
 <meta name="description" content="Use the Microsoft-Windows-GroupPolicy/Operational event log in an investigation: the 4000 to 8007 run events, DC discovery in 5308, GPO lists and versions in 5312, and the 90-minute refresh as proof a machine was on.">
 <link rel="canonical" href="https://redherrings.app/blog/group-policy-operational-log-forensics.html">
 <meta name="robots" content="index,follow">
@@ -14,20 +14,20 @@
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#D42A2A">
 <meta property="og:type" content="article">
-<meta property="og:title" content="The Group Policy Operational log: a domain member&#x27;s heartbeat">
+<meta property="og:title" content="Group Policy Operational log: event IDs 4006, 5308 and 5312">
 <meta property="og:description" content="Use the Microsoft-Windows-GroupPolicy/Operational event log in an investigation: the 4000 to 8007 run events, DC discovery in 5308, GPO lists and versions in 5312, and the 90-minute refresh as proof a machine was on.">
 <meta property="og:url" content="https://redherrings.app/blog/group-policy-operational-log-forensics.html">
-<meta property="og:image" content="https://redherrings.app/img/og/blog/group-policy-operational-log-forensics-2899fbc2.png">
+<meta property="og:image" content="https://redherrings.app/img/og/blog/group-policy-operational-log-forensics-fcc6a2dd.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="The Group Policy Operational log: a domain member&#x27;s heartbeat. Red Herrings blog.">
+<meta property="og:image:alt" content="Group Policy Operational log: event IDs 4006, 5308 and 5312. Red Herrings blog.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://redherrings.app/img/og/blog/group-policy-operational-log-forensics-2899fbc2.png">
+<meta name="twitter:image" content="https://redherrings.app/img/og/blog/group-policy-operational-log-forensics-fcc6a2dd.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="../site.css">
 <link rel="stylesheet" href="../blog.css">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"BlogPosting","headline":"The Group Policy Operational log: a domain member's heartbeat","description":"Use the Microsoft-Windows-GroupPolicy/Operational event log in an investigation: the 4000 to 8007 run events, DC discovery in 5308, GPO lists and versions in 5312, and the 90-minute refresh as proof a machine was on.","datePublished":"2026-11-28","author":{"@type":"Organization","name":"Red Herrings"},"publisher":{"@type":"Organization","name":"Red Herrings"},"mainEntityOfPage":"https://redherrings.app/blog/group-policy-operational-log-forensics.html"}
+{"@context":"https://schema.org","@type":"BlogPosting","headline":"Group Policy Operational log: event IDs 4006, 5308 and 5312","description":"Use the Microsoft-Windows-GroupPolicy/Operational event log in an investigation: the 4000 to 8007 run events, DC discovery in 5308, GPO lists and versions in 5312, and the 90-minute refresh as proof a machine was on.","datePublished":"2026-11-28","author":{"@type":"Organization","name":"Red Herrings"},"publisher":{"@type":"Organization","name":"Red Herrings"},"mainEntityOfPage":"https://redherrings.app/blog/group-policy-operational-log-forensics.html"}
 </script>
 </head>
 <body>
@@ -61,7 +61,7 @@
 <main class="wrap" id="main">
   <article class="post">
     <nav class="post-crumb"><a href="/">Home</a> / <a href="index.html">Blog</a></nav>
-    <header class="post-head"><h1>The Group Policy Operational log: a domain member's heartbeat</h1></header>
+    <header class="post-head"><h1>Group Policy Operational log: event IDs 4006, 5308 and 5312</h1></header>
     <p class="lede">Microsoft-Windows-GroupPolicy/Operational records every boot, sign-in and background refresh on a domain member, with the domain controller it reached and the GPOs it applied. Read it for uptime, network location and policy changes.</p>
     <div class="post-cover"><img src="../img/blog/group-policy-operational-log-forensics.svg" alt="" width="1600" height="1000"></div>
 
@@ -153,17 +153,17 @@ version  user_edits  computer_edits
       <a class="rel" href="detect-lateral-movement-windows-event-logs.html">
         <div class="cover"><img src="../img/blog/detect-lateral-movement-windows-event-logs.svg" alt="" width="1600" height="1000" loading="lazy" decoding="async"></div>
         <span class="cat c-windows">Windows forensics</span>
-        <h3>Detecting lateral movement in Windows event logs: the 4624 to 4688 pivot</h3>
+        <h3>Detect lateral movement in Windows event logs with 4624 and 4688</h3>
       </a>
       <a class="rel" href="evtxecmd-windows-event-log-timeline.html">
         <div class="cover"><img src="../img/blog/evtxecmd-windows-event-log-timeline.svg" alt="" width="1600" height="1000" loading="lazy" decoding="async"></div>
         <span class="cat c-tool">Tool guide</span>
-        <h3>Turn Windows event logs into a timeline with EvtxECmd</h3>
+        <h3>EvtxECmd tutorial: build a Windows event log timeline</h3>
       </a>
       <a class="rel" href="registry-explorer-windows-registry-forensics.html">
         <div class="cover"><img src="../img/blog/registry-explorer-windows-registry-forensics.svg" alt="" width="1600" height="1000" loading="lazy" decoding="async"></div>
         <span class="cat c-tool">Tool guide</span>
-        <h3>Read the Windows registry with Registry Explorer</h3>
+        <h3>Registry Explorer tutorial: Windows registry forensics</h3>
       </a>
       </div>
     </section>

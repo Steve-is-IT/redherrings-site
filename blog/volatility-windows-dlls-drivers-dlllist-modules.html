@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Loaded DLLs and drivers in Volatility 3: dlllist, modules and ldrmodules | Red Herrings</title>
+<title>Volatility 3 dlllist and ldrmodules: find malicious DLLs in memory | Red Herrings</title>
 <meta name="description" content="Read loaded DLLs and drivers with Volatility 3&#x27;s dlllist, modules and ldrmodules, and check each module&#x27;s path, SizeOfImage and TimeDateStamp against Winbindex.">
 <link rel="canonical" href="https://redherrings.app/blog/volatility-windows-dlls-drivers-dlllist-modules.html">
 <meta name="robots" content="index,follow">
@@ -14,20 +14,20 @@
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#D42A2A">
 <meta property="og:type" content="article">
-<meta property="og:title" content="Loaded DLLs and drivers in Volatility 3: dlllist, modules and ldrmodules">
+<meta property="og:title" content="Volatility 3 dlllist and ldrmodules: find malicious DLLs in memory">
 <meta property="og:description" content="Read loaded DLLs and drivers with Volatility 3&#x27;s dlllist, modules and ldrmodules, and check each module&#x27;s path, SizeOfImage and TimeDateStamp against Winbindex.">
 <meta property="og:url" content="https://redherrings.app/blog/volatility-windows-dlls-drivers-dlllist-modules.html">
-<meta property="og:image" content="https://redherrings.app/img/og/blog/volatility-windows-dlls-drivers-dlllist-modules-71fe78b9.png">
+<meta property="og:image" content="https://redherrings.app/img/og/blog/volatility-windows-dlls-drivers-dlllist-modules-feddecb5.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Loaded DLLs and drivers in Volatility 3: dlllist, modules and ldrmodules. Red Herrings blog.">
+<meta property="og:image:alt" content="Volatility 3 dlllist and ldrmodules: find malicious DLLs in memory. Red Herrings blog.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://redherrings.app/img/og/blog/volatility-windows-dlls-drivers-dlllist-modules-71fe78b9.png">
+<meta name="twitter:image" content="https://redherrings.app/img/og/blog/volatility-windows-dlls-drivers-dlllist-modules-feddecb5.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="../site.css">
 <link rel="stylesheet" href="../blog.css">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"BlogPosting","headline":"Loaded DLLs and drivers in Volatility 3: dlllist, modules and ldrmodules","description":"Read loaded DLLs and drivers with Volatility 3's dlllist, modules and ldrmodules, and check each module's path, SizeOfImage and TimeDateStamp against Winbindex.","datePublished":"2026-11-28","author":{"@type":"Organization","name":"Red Herrings"},"publisher":{"@type":"Organization","name":"Red Herrings"},"mainEntityOfPage":"https://redherrings.app/blog/volatility-windows-dlls-drivers-dlllist-modules.html"}
+{"@context":"https://schema.org","@type":"BlogPosting","headline":"Volatility 3 dlllist and ldrmodules: find malicious DLLs in memory","description":"Read loaded DLLs and drivers with Volatility 3's dlllist, modules and ldrmodules, and check each module's path, SizeOfImage and TimeDateStamp against Winbindex.","datePublished":"2026-11-28","author":{"@type":"Organization","name":"Red Herrings"},"publisher":{"@type":"Organization","name":"Red Herrings"},"mainEntityOfPage":"https://redherrings.app/blog/volatility-windows-dlls-drivers-dlllist-modules.html"}
 </script>
 </head>
 <body>
@@ -61,7 +61,7 @@
 <main class="wrap" id="main">
   <article class="post">
     <nav class="post-crumb"><a href="/">Home</a> / <a href="index.html">Blog</a></nav>
-    <header class="post-head"><h1>Loaded DLLs and drivers in Volatility 3: dlllist, modules and ldrmodules</h1></header>
+    <header class="post-head"><h1>Volatility 3 dlllist and ldrmodules: find malicious DLLs in memory</h1></header>
     <p class="lede">Volatility 3's windows.dlllist and windows.modules list every DLL a process loaded and every driver the kernel loaded, with the address, size and path of each. Check those against the real files for the image's Windows build and a module that doesn't belong stands out.</p>
     <div class="post-cover"><img src="../img/blog/volatility-windows-dlls-drivers-dlllist-modules.svg" alt="" width="1600" height="1000"></div>
 
@@ -160,17 +160,17 @@ Volatility 3 Framework 2.28.2
       <a class="rel" href="volatility-3-memory-forensics-getting-started.html">
         <div class="cover"><img src="../img/blog/volatility-3-memory-forensics-getting-started.svg" alt="" width="1600" height="1000" loading="lazy" decoding="async"></div>
         <span class="cat c-tool">Tool guide</span>
-        <h3>Getting started with memory forensics in Volatility 3</h3>
+        <h3>Volatility 3 tutorial: getting started with memory forensics</h3>
       </a>
       <a class="rel" href="registry-explorer-windows-registry-forensics.html">
         <div class="cover"><img src="../img/blog/registry-explorer-windows-registry-forensics.svg" alt="" width="1600" height="1000" loading="lazy" decoding="async"></div>
         <span class="cat c-tool">Tool guide</span>
-        <h3>Read the Windows registry with Registry Explorer</h3>
+        <h3>Registry Explorer tutorial: Windows registry forensics</h3>
       </a>
       <a class="rel" href="prefetch-forensics-pecmd-walkthrough.html">
         <div class="cover"><img src="../img/blog/prefetch-forensics-pecmd-walkthrough.svg" alt="" width="1600" height="1000" loading="lazy" decoding="async"></div>
         <span class="cat c-tool">Tool guide</span>
-        <h3>Windows Prefetch forensics: a PECmd walkthrough</h3>
+        <h3>Windows Prefetch forensics: parse .pf files with PECmd</h3>
       </a>
       </div>
     </section>

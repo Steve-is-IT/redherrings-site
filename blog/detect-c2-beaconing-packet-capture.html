@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Spotting C2 beaconing in a packet capture | Red Herrings</title>
+<title>How to detect C2 beaconing in a packet capture | Red Herrings</title>
 <meta name="description" content="Command-and-control traffic hides in plain sight by looking like ordinary web requests. Here's how to teach students to spot beaconing in a PCAP by its timing, follow the stream, and separate it from benign background noise.">
 <link rel="canonical" href="https://redherrings.app/blog/detect-c2-beaconing-packet-capture.html">
 <meta name="robots" content="index,follow">
@@ -14,20 +14,20 @@
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#D42A2A">
 <meta property="og:type" content="article">
-<meta property="og:title" content="Spotting C2 beaconing in a packet capture">
+<meta property="og:title" content="How to detect C2 beaconing in a packet capture">
 <meta property="og:description" content="Teach students to spot command-and-control beaconing in a PCAP by its timing, follow the stream, and tell it apart from benign traffic.">
 <meta property="og:url" content="https://redherrings.app/blog/detect-c2-beaconing-packet-capture.html">
-<meta property="og:image" content="https://redherrings.app/img/og/blog/detect-c2-beaconing-packet-capture-21baae09.png">
+<meta property="og:image" content="https://redherrings.app/img/og/blog/detect-c2-beaconing-packet-capture-bbceeccc.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Spotting C2 beaconing in a packet capture. Red Herrings blog.">
+<meta property="og:image:alt" content="How to detect C2 beaconing in a packet capture. Red Herrings blog.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://redherrings.app/img/og/blog/detect-c2-beaconing-packet-capture-21baae09.png">
+<meta name="twitter:image" content="https://redherrings.app/img/og/blog/detect-c2-beaconing-packet-capture-bbceeccc.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="../site.css">
 <link rel="stylesheet" href="../blog.css">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"BlogPosting","headline":"Spotting C2 beaconing in a packet capture","description":"Teach students to spot command-and-control beaconing in a PCAP by its timing, follow the stream, and tell it apart from benign traffic.","datePublished":"2026-10-02","author":{"@type":"Organization","name":"Red Herrings"},"publisher":{"@type":"Organization","name":"Red Herrings"},"mainEntityOfPage":"https://redherrings.app/blog/detect-c2-beaconing-packet-capture.html"}
+{"@context":"https://schema.org","@type":"BlogPosting","headline":"How to detect C2 beaconing in a packet capture","description":"Teach students to spot command-and-control beaconing in a PCAP by its timing, follow the stream, and tell it apart from benign traffic.","datePublished":"2026-10-02","author":{"@type":"Organization","name":"Red Herrings"},"publisher":{"@type":"Organization","name":"Red Herrings"},"mainEntityOfPage":"https://redherrings.app/blog/detect-c2-beaconing-packet-capture.html"}
 </script>
 </head>
 <body>
@@ -61,7 +61,7 @@
 <main class="wrap" id="main">
   <article class="post">
     <nav class="post-crumb"><a href="/">Home</a> / <a href="index.html">Blog</a></nav>
-    <header class="post-head"><h1>Spotting C2 beaconing in a packet capture</h1></header>
+    <header class="post-head"><h1>How to detect C2 beaconing in a packet capture</h1></header>
     <p class="lede">A compromised host checking in with its command-and-control server doesn't look dramatic in a capture. It looks like a small, boring request that repeats. The skill is learning to notice the rhythm.</p>
     <div class="post-cover"><img src="../img/blog/detect-c2-beaconing-packet-capture.svg" alt="" width="1600" height="1000"></div>
 
@@ -119,17 +119,17 @@ frame.time_relative  frame.time_delta_displayed  ip.dst          tcp.dstport
       <a class="rel" href="dfir-learning-pathways-first-look-to-capstone.html">
         <div class="cover"><img src="../img/blog/dfir-learning-pathways-first-look-to-capstone.svg" alt="" width="1600" height="1000" loading="lazy" decoding="async"></div>
         <span class="cat c-course">Course design</span>
-        <h3>From first look to capstone: building a DFIR learning pathway</h3>
+        <h3>How to build a DFIR learning path for students</h3>
       </a>
       <a class="rel" href="forensics-exam-students-cant-copy.html">
         <div class="cover"><img src="../img/blog/forensics-exam-students-cant-copy.svg" alt="" width="1600" height="1000" loading="lazy" decoding="async"></div>
         <span class="cat c-exam">Exam integrity</span>
-        <h3>Run a copy-resistant forensics exam</h3>
+        <h3>How to prevent cheating in a digital forensics exam</h3>
       </a>
       <a class="rel" href="ios-imessage-forensics-cocoa-time.html">
         <div class="cover"><img src="../img/blog/ios-imessage-forensics-cocoa-time.svg" alt="" width="1600" height="1000" loading="lazy" decoding="async"></div>
         <span class="cat c-mobile">Mobile forensics</span>
-        <h3>Reading an iPhone sms.db: the iMessage joins and the Cocoa-time trap</h3>
+        <h3>iPhone sms.db forensics: iMessage queries and Cocoa timestamps</h3>
       </a>
       </div>
     </section>

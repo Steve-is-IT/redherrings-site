@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Windows Prefetch forensics: a PECmd walkthrough | Red Herrings</title>
+<title>Windows Prefetch forensics: parse .pf files with PECmd | Red Herrings</title>
 <meta name="description" content="What a Windows Prefetch file records (run count, last eight run times, volumes, files loaded), how to parse it to CSV with PECmd, and the misreads to avoid.">
 <link rel="canonical" href="https://redherrings.app/blog/prefetch-forensics-pecmd-walkthrough.html">
 <meta name="robots" content="index,follow">
@@ -13,20 +13,20 @@
 <link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <meta property="og:type" content="article">
-<meta property="og:title" content="Windows Prefetch forensics: a PECmd walkthrough">
+<meta property="og:title" content="Windows Prefetch forensics: parse .pf files with PECmd">
 <meta property="og:description" content="Read Windows Prefetch files with PECmd: run counts, the last eight run times, volume and file references, and the common misreads.">
 <meta property="og:url" content="https://redherrings.app/blog/prefetch-forensics-pecmd-walkthrough.html">
-<meta property="og:image" content="https://redherrings.app/img/og/blog/prefetch-forensics-pecmd-walkthrough-35852629.png">
+<meta property="og:image" content="https://redherrings.app/img/og/blog/prefetch-forensics-pecmd-walkthrough-5ad0dedb.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Windows Prefetch forensics: a PECmd walkthrough. Red Herrings blog.">
+<meta property="og:image:alt" content="Windows Prefetch forensics: parse .pf files with PECmd. Red Herrings blog.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://redherrings.app/img/og/blog/prefetch-forensics-pecmd-walkthrough-35852629.png">
+<meta name="twitter:image" content="https://redherrings.app/img/og/blog/prefetch-forensics-pecmd-walkthrough-5ad0dedb.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="../site.css">
 <link rel="stylesheet" href="../blog.css">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"BlogPosting","headline":"Windows Prefetch forensics: a PECmd walkthrough","description":"Read Windows Prefetch files with PECmd: run counts, the last eight run times, volume and file references, and the common misreads.","datePublished":"2026-10-17","author":{"@type":"Organization","name":"Red Herrings"},"publisher":{"@type":"Organization","name":"Red Herrings"},"mainEntityOfPage":"https://redherrings.app/blog/prefetch-forensics-pecmd-walkthrough.html"}
+{"@context":"https://schema.org","@type":"BlogPosting","headline":"Windows Prefetch forensics: parse .pf files with PECmd","description":"Read Windows Prefetch files with PECmd: run counts, the last eight run times, volume and file references, and the common misreads.","datePublished":"2026-10-17","author":{"@type":"Organization","name":"Red Herrings"},"publisher":{"@type":"Organization","name":"Red Herrings"},"mainEntityOfPage":"https://redherrings.app/blog/prefetch-forensics-pecmd-walkthrough.html"}
 </script>
 </head>
 <body>
@@ -60,7 +60,7 @@
 <main class="wrap" id="main">
   <article class="post">
     <nav class="post-crumb"><a href="/">Home</a> / <a href="index.html">Blog</a></nav>
-    <header class="post-head"><h1>Windows Prefetch forensics: a PECmd walkthrough</h1></header>
+    <header class="post-head"><h1>Windows Prefetch forensics: parse .pf files with PECmd</h1></header>
     <p class="lede">Prefetch is the closest thing Windows has to a receipt that a program ran. One file per executable, a run count, the last eight run times, and a list of what it touched on the way up. PECmd turns the whole folder into a CSV in a few seconds. The hard part is reading it correctly.</p>
     <div class="post-cover"><img src="../img/blog/prefetch-forensics-pecmd-walkthrough.svg" alt="" width="1600" height="1000"></div>
 
@@ -129,12 +129,12 @@
       <a class="rel" href="chain-of-custody-in-the-classroom.html">
         <div class="cover"><img src="../img/blog/chain-of-custody-in-the-classroom.svg" alt="" width="1600" height="1000" loading="lazy" decoding="async"></div>
         <span class="cat c-course">Course design</span>
-        <h3>Teaching chain of custody in the forensics classroom</h3>
+        <h3>How to teach chain of custody in a digital forensics course</h3>
       </a>
       <a class="rel" href="incident-response-tabletop-vs-hands-on-exercise.html">
         <div class="cover"><img src="../img/blog/incident-response-tabletop-vs-hands-on-exercise.svg" alt="" width="1600" height="1000" loading="lazy" decoding="async"></div>
         <span class="cat c-ir">Incident response</span>
-        <h3>Incident response tabletop vs. hands-on exercise: what each measures</h3>
+        <h3>Incident response tabletop exercise vs hands-on exercise</h3>
       </a>
       </div>
     </section>

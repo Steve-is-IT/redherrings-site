@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Reading an iPhone sms.db: the iMessage joins and the Cocoa-time trap | Red Herrings</title>
+<title>iPhone sms.db forensics: iMessage queries and Cocoa timestamps | Red Herrings</title>
 <meta name="description" content="A hands-on iOS forensics lab: opening an iPhone sms.db in DB Browser and iLEAPP, joining message, handle, chat and chat_message_join into a real thread, and decoding Apple Cocoa time (nanoseconds since 2001) the way that trips most students up.">
 <link rel="canonical" href="https://redherrings.app/blog/ios-imessage-forensics-cocoa-time.html">
 <meta name="robots" content="index,follow">
@@ -14,20 +14,20 @@
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#D42A2A">
 <meta property="og:type" content="article">
-<meta property="og:title" content="Reading an iPhone sms.db: the iMessage joins and the Cocoa-time trap">
+<meta property="og:title" content="iPhone sms.db forensics: iMessage queries and Cocoa timestamps">
 <meta property="og:description" content="Open an iPhone sms.db, join message, handle, chat and chat_message_join into a real thread, and decode Apple Cocoa time (nanoseconds since 2001) correctly.">
 <meta property="og:url" content="https://redherrings.app/blog/ios-imessage-forensics-cocoa-time.html">
-<meta property="og:image" content="https://redherrings.app/img/og/blog/ios-imessage-forensics-cocoa-time-951cf476.png">
+<meta property="og:image" content="https://redherrings.app/img/og/blog/ios-imessage-forensics-cocoa-time-0e583e30.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Reading an iPhone sms.db: the iMessage joins and the Cocoa-time trap. Red Herrings blog.">
+<meta property="og:image:alt" content="iPhone sms.db forensics: iMessage queries and Cocoa timestamps. Red Herrings blog.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://redherrings.app/img/og/blog/ios-imessage-forensics-cocoa-time-951cf476.png">
+<meta name="twitter:image" content="https://redherrings.app/img/og/blog/ios-imessage-forensics-cocoa-time-0e583e30.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="../site.css">
 <link rel="stylesheet" href="../blog.css">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"BlogPosting","headline":"Reading an iPhone sms.db: the iMessage joins and the Cocoa-time trap","description":"Open an iPhone sms.db, join message, handle, chat and chat_message_join into a real thread, and decode Apple Cocoa time (nanoseconds since 2001) correctly.","datePublished":"2026-10-02","author":{"@type":"Organization","name":"Red Herrings"},"publisher":{"@type":"Organization","name":"Red Herrings"},"mainEntityOfPage":"https://redherrings.app/blog/ios-imessage-forensics-cocoa-time.html"}
+{"@context":"https://schema.org","@type":"BlogPosting","headline":"iPhone sms.db forensics: iMessage queries and Cocoa timestamps","description":"Open an iPhone sms.db, join message, handle, chat and chat_message_join into a real thread, and decode Apple Cocoa time (nanoseconds since 2001) correctly.","datePublished":"2026-10-02","author":{"@type":"Organization","name":"Red Herrings"},"publisher":{"@type":"Organization","name":"Red Herrings"},"mainEntityOfPage":"https://redherrings.app/blog/ios-imessage-forensics-cocoa-time.html"}
 </script>
 </head>
 <body>
@@ -61,7 +61,7 @@
 <main class="wrap" id="main">
   <article class="post">
     <nav class="post-crumb"><a href="/">Home</a> / <a href="index.html">Blog</a></nav>
-    <header class="post-head"><h1>Reading an iPhone sms.db: the iMessage joins and the Cocoa-time trap</h1></header>
+    <header class="post-head"><h1>iPhone sms.db forensics: iMessage queries and Cocoa timestamps</h1></header>
     <p class="lede">An iPhone keeps its messages in a single SQLite file. Getting a readable thread out of it means joining four tables correctly and decoding a timestamp that's neither Unix seconds nor anything most tools guess right the first time.</p>
     <div class="post-cover"><img src="../img/blog/ios-imessage-forensics-cocoa-time.svg" alt="" width="1600" height="1000"></div>
 
@@ -136,17 +136,17 @@ raw                 as_unix_ns           as_unix_us  as_cocoa_ns
       <a class="rel" href="detect-lateral-movement-windows-event-logs.html">
         <div class="cover"><img src="../img/blog/detect-lateral-movement-windows-event-logs.svg" alt="" width="1600" height="1000" loading="lazy" decoding="async"></div>
         <span class="cat c-windows">Windows forensics</span>
-        <h3>Detecting lateral movement in Windows event logs: the 4624 to 4688 pivot</h3>
+        <h3>Detect lateral movement in Windows event logs with 4624 and 4688</h3>
       </a>
       <a class="rel" href="gcfe-windows-forensics-practice-labs.html">
         <div class="cover"><img src="../img/blog/gcfe-windows-forensics-practice-labs.svg" alt="" width="1600" height="1000" loading="lazy" decoding="async"></div>
         <span class="cat c-windows">Windows forensics</span>
-        <h3>GCFE practice: a different Windows forensics case for every student</h3>
+        <h3>GCFE practice labs: Windows forensics cases for exam prep</h3>
       </a>
       <a class="rel" href="incident-response-exercise-edr-siem.html">
         <div class="cover"><img src="../img/blog/incident-response-exercise-edr-siem.svg" alt="" width="1600" height="1000" loading="lazy" decoding="async"></div>
         <span class="cat c-ir">Incident response</span>
-        <h3>Run an incident response exercise from real EDR and SIEM evidence</h3>
+        <h3>How to run an incident response exercise with EDR and SIEM data</h3>
       </a>
       </div>
     </section>

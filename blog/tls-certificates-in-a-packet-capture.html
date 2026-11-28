@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Read TLS certificates from a packet capture with Wireshark and tshark | Red Herrings</title>
+<title>Extract TLS certificates from a PCAP with Wireshark and tshark | Red Herrings</title>
 <meta name="description" content="Read TLS certificates in a pcap with Wireshark and tshark: the TLS 1.2 chain, TLS 1.3 and SSLKEYLOGFILE, x509 fields, and how far C2 certificate signs go.">
 <link rel="canonical" href="https://redherrings.app/blog/tls-certificates-in-a-packet-capture.html">
 <meta name="robots" content="index,follow">
@@ -14,20 +14,20 @@
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#D42A2A">
 <meta property="og:type" content="article">
-<meta property="og:title" content="Read TLS certificates from a packet capture with Wireshark and tshark">
+<meta property="og:title" content="Extract TLS certificates from a PCAP with Wireshark and tshark">
 <meta property="og:description" content="Read TLS certificates in a pcap with Wireshark and tshark: the TLS 1.2 chain, TLS 1.3 and SSLKEYLOGFILE, x509 fields, and how far C2 certificate signs go.">
 <meta property="og:url" content="https://redherrings.app/blog/tls-certificates-in-a-packet-capture.html">
-<meta property="og:image" content="https://redherrings.app/img/og/blog/tls-certificates-in-a-packet-capture-1b93b2a6.png">
+<meta property="og:image" content="https://redherrings.app/img/og/blog/tls-certificates-in-a-packet-capture-187259ba.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Read TLS certificates from a packet capture with Wireshark and tshark. Red Herrings blog.">
+<meta property="og:image:alt" content="Extract TLS certificates from a PCAP with Wireshark and tshark. Red Herrings blog.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://redherrings.app/img/og/blog/tls-certificates-in-a-packet-capture-1b93b2a6.png">
+<meta name="twitter:image" content="https://redherrings.app/img/og/blog/tls-certificates-in-a-packet-capture-187259ba.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="../site.css">
 <link rel="stylesheet" href="../blog.css">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"BlogPosting","headline":"Read TLS certificates from a packet capture with Wireshark and tshark","description":"Read TLS certificates in a pcap with Wireshark and tshark: the TLS 1.2 chain, TLS 1.3 and SSLKEYLOGFILE, x509 fields, and how far C2 certificate signs go.","datePublished":"2026-11-28","author":{"@type":"Organization","name":"Red Herrings"},"publisher":{"@type":"Organization","name":"Red Herrings"},"mainEntityOfPage":"https://redherrings.app/blog/tls-certificates-in-a-packet-capture.html"}
+{"@context":"https://schema.org","@type":"BlogPosting","headline":"Extract TLS certificates from a PCAP with Wireshark and tshark","description":"Read TLS certificates in a pcap with Wireshark and tshark: the TLS 1.2 chain, TLS 1.3 and SSLKEYLOGFILE, x509 fields, and how far C2 certificate signs go.","datePublished":"2026-11-28","author":{"@type":"Organization","name":"Red Herrings"},"publisher":{"@type":"Organization","name":"Red Herrings"},"mainEntityOfPage":"https://redherrings.app/blog/tls-certificates-in-a-packet-capture.html"}
 </script>
 </head>
 <body>
@@ -61,7 +61,7 @@
 <main class="wrap" id="main">
   <article class="post">
     <nav class="post-crumb"><a href="/">Home</a> / <a href="index.html">Blog</a></nav>
-    <header class="post-head"><h1>Read TLS certificates from a packet capture with Wireshark and tshark</h1></header>
+    <header class="post-head"><h1>Extract TLS certificates from a PCAP with Wireshark and tshark</h1></header>
     <p class="lede">A TLS 1.2 handshake carries the server's certificate chain in the clear, and Wireshark decodes all of it. TLS 1.3 encrypts that message, so without the session keys you're left with the name the client asked for.</p>
     <div class="post-cover"><img src="../img/blog/tls-certificates-in-a-packet-capture.svg" alt="" width="1600" height="1000"></div>
 
@@ -165,17 +165,17 @@ echo | openssl s_client -connect 127.0.0.1:4443 -servername cdn.example.net -tls
       <a class="rel" href="detect-c2-beaconing-packet-capture.html">
         <div class="cover"><img src="../img/blog/detect-c2-beaconing-packet-capture.svg" alt="" width="1600" height="1000" loading="lazy" decoding="async"></div>
         <span class="cat c-network">Network forensics</span>
-        <h3>Spotting C2 beaconing in a packet capture</h3>
+        <h3>How to detect C2 beaconing in a packet capture</h3>
       </a>
       <a class="rel" href="wireshark-for-beginners-packet-capture-basics.html">
         <div class="cover"><img src="../img/blog/wireshark-for-beginners-packet-capture-basics.svg" alt="" width="1600" height="1000" loading="lazy" decoding="async"></div>
         <span class="cat c-tool">Tool guide</span>
-        <h3>Wireshark for beginners: packet capture basics</h3>
+        <h3>Wireshark tutorial for beginners: read a packet capture</h3>
       </a>
       <a class="rel" href="incident-response-exercise-edr-siem.html">
         <div class="cover"><img src="../img/blog/incident-response-exercise-edr-siem.svg" alt="" width="1600" height="1000" loading="lazy" decoding="async"></div>
         <span class="cat c-ir">Incident response</span>
-        <h3>Run an incident response exercise from real EDR and SIEM evidence</h3>
+        <h3>How to run an incident response exercise with EDR and SIEM data</h3>
       </a>
       </div>
     </section>

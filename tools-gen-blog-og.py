@@ -94,7 +94,8 @@ def cards():
     out = []
     for p in build.POSTS:
         key = covers.POSTS.get(p["slug"], "tools")
-        out.append((f"{p['slug']}.html", p["slug"], p["title"], p["cat"], key))
+        # the registry holds titles as HTML (ATT&amp;CK); the card and its alt text escape them again
+        out.append((f"{p['slug']}.html", p["slug"], html.unescape(p["title"]), p["cat"], key))
     out.append(("index.html", "index", "Teaching notes on hands-on DFIR labs and exams", "Blog", "course"))
     return out
 

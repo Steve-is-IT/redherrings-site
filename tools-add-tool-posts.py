@@ -32,16 +32,16 @@ CTA = ('<div class="cta">\n'
 
 # slug -> (cls, category label, title) for related cards
 META = {
-    "autopsy-disk-image-analysis-walkthrough": ("c-tool", "Tool guide", "Analyze a disk image in Autopsy: a beginner's walkthrough"),
-    "registry-explorer-windows-registry-forensics": ("c-tool", "Tool guide", "Read the Windows registry with Registry Explorer"),
-    "evtxecmd-windows-event-log-timeline": ("c-tool", "Tool guide", "Turn Windows event logs into a timeline with EvtxECmd"),
-    "volatility-3-memory-forensics-getting-started": ("c-tool", "Tool guide", "Getting started with memory forensics in Volatility 3"),
+    "autopsy-disk-image-analysis-walkthrough": ("c-tool", "Tool guide", "Autopsy tutorial: analyze a disk image step by step"),
+    "registry-explorer-windows-registry-forensics": ("c-tool", "Tool guide", "Registry Explorer tutorial: Windows registry forensics"),
+    "evtxecmd-windows-event-log-timeline": ("c-tool", "Tool guide", "EvtxECmd tutorial: build a Windows event log timeline"),
+    "volatility-3-memory-forensics-getting-started": ("c-tool", "Tool guide", "Volatility 3 tutorial: getting started with memory forensics"),
 }
 
 POSTS = [
     {
         "slug": "autopsy-disk-image-analysis-walkthrough",
-        "title": "Analyze a disk image in Autopsy: a beginner's walkthrough",
+        "title": "Autopsy tutorial: analyze a disk image step by step",
         "metadesc": "A step-by-step guide to opening a disk image in Autopsy, running the right ingest modules, and finding the artifacts that answer a forensics question. Written for students starting out in DFIR.",
         "ogdesc": "Open a disk image in Autopsy, run the right ingest modules, and find the artifacts that answer the question. A beginner's DFIR walkthrough.",
         "lede": "Autopsy is where most people start in digital forensics. It's a free, open-source front end for The Sleuth Kit, so you can open a disk image and look through the file system, deleted files, web history and registry without a license or a long setup. Here's how to work a case in it.",
@@ -74,7 +74,7 @@ POSTS = [
     },
     {
         "slug": "registry-explorer-windows-registry-forensics",
-        "title": "Read the Windows registry with Registry Explorer",
+        "title": "Registry Explorer tutorial: Windows registry forensics",
         "metadesc": "How to load Windows registry hives in Eric Zimmerman's Registry Explorer, use forensic bookmarks, handle dirty hives, and read the keys that prove USB use, program execution and persistence.",
         "ogdesc": "Load registry hives in Registry Explorer, use the forensic bookmarks, and read the keys that prove USB use, program execution and persistence.",
         "lede": "The Windows registry keeps a quiet record of what was plugged in, what ran, and what a user opened. Registry Explorer, one of Eric Zimmerman's tools, is the quickest way to read a hive, and its bookmarks point you straight at the keys worth looking at.",
@@ -107,7 +107,7 @@ POSTS = [
     },
     {
         "slug": "evtxecmd-windows-event-log-timeline",
-        "title": "Turn Windows event logs into a timeline with EvtxECmd",
+        "title": "EvtxECmd tutorial: build a Windows event log timeline",
         "metadesc": "How to parse Windows .evtx event logs into a clean CSV with Eric Zimmerman's EvtxECmd, open them in Timeline Explorer, and read the Event IDs that matter for DFIR.",
         "ogdesc": "Parse .evtx logs into a clean CSV with EvtxECmd, open them in Timeline Explorer, and read the Event IDs that matter for an investigation.",
         "lede": "Windows records a lot in its .evtx logs, but Event Viewer is a slow way to read them. EvtxECmd parses the logs into a CSV you can sort, filter and timeline, and its maps pull the useful fields out of each event for you.",
@@ -137,7 +137,7 @@ POSTS = [
     },
     {
         "slug": "volatility-3-memory-forensics-getting-started",
-        "title": "Getting started with memory forensics in Volatility 3",
+        "title": "Volatility 3 tutorial: getting started with memory forensics",
         "metadesc": "A beginner's guide to Volatility 3: install it, list running processes, follow a process to its network connections and command line, and spot injected code in a memory image.",
         "ogdesc": "Install Volatility 3, list processes, follow them to network connections and command lines, and spot injected code in a memory image.",
         "lede": "A memory image shows you things a disk never will: running processes, network connections, command lines, and injected code, all frozen at the moment of capture. Volatility 3 is the standard free tool for reading one, and unlike version 2 it works out the symbols on its own.",
