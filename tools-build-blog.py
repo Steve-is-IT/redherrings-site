@@ -226,8 +226,15 @@ FILTER_JS = '''<script>
 
 def build_index():
     import random
+    import datetime
     display = list(POSTS)
     random.Random(7).shuffle(display)  # mix categories, stable per build
+    # The newest posts (every post with the latest date) lead, in POSTS order, the first one
+    # featured; the rest keep the shuffled order.
+    when = lambda p: datetime.datetime.strptime(p["date"], "%B %d, %Y")
+    newest = max(when(p) for p in POSTS)
+    pinned = [p for p in POSTS if when(p) == newest]
+    display = pinned + [p for p in display if p not in pinned]
     feat = card(display[0], featured=True)
     rest = "\n".join(card(p) for p in display[1:])
     head = f'''<!doctype html>
