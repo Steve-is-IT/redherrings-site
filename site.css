@@ -893,3 +893,32 @@ main :is(p,li,td,dd,blockquote,figcaption,.crumb,.dl-trust > div,.dl-it) a:not(.
 
 .hero-aud{color:var(--muted);font-size:15px;line-height:1.6;margin:14px 0 0}
 .hero-aud a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+
+/* ---- Homepage hero (index.html .hero-home) ---- */
+.hero-home{padding:64px 0 76px}
+.hero-home .hero-split{display:block;text-align:center;padding:0}
+.hero-home .hero-copy{max-width:880px;margin:0 auto}
+.hero-home .hh-eyebrow{display:inline-flex;align-items:center;gap:10px;margin:0 0 24px;padding:6px 14px 6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card);box-shadow:var(--shadow-sm);font-family:var(--mono);font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.hero-home .hh-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 18%,transparent)}
+.hero-home h1{font-family:var(--display);font-weight:800;font-size:clamp(38px,4.5vw,62px);line-height:1.05;letter-spacing:-.035em;margin:0 0 24px;color:var(--ink)}
+.hero-home .hh-line{display:block;text-wrap:balance}
+.hero-home .hh-accent{color:var(--accent)}
+.hero-home p.lede{font-size:clamp(17px,1.4vw,19.5px);line-height:1.6;color:var(--muted);max-width:38em;margin:0 auto 34px}
+.hero-home .hero-cta{margin:0;justify-content:center;gap:12px}
+.hero-home .hh-note{margin:20px 0 0;font-size:14px;font-weight:600;color:var(--faint);line-height:1.5;text-align:center}
+.hero-home .hh-note svg{display:inline-block;width:16px;height:16px;vertical-align:-3px;margin-right:7px;fill:none;stroke:var(--ok);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.hero-home .hero-media{max-width:1040px;margin:60px auto 0}
+.hero-home .hero-media::before{inset:-8% -10% -6% -10%;background:radial-gradient(50% 60% at 70% 35%,color-mix(in srgb,var(--blue) 20%,transparent),transparent 70%),radial-gradient(45% 55% at 28% 60%,color-mix(in srgb,var(--accent) 12%,transparent),transparent 70%);filter:blur(44px)}
+.hero-home .hero-frame{border-radius:16px;box-shadow:0 50px 100px -40px rgba(15,23,42,.55),var(--shadow-lg)}
+.hero-home .hero-tabs{margin-top:18px}
+/* the hex texture frames the hero at its edges, never behind the copy */
+body.home::after{-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.75) 0,transparent 26%,transparent 74%,rgba(0,0,0,.75) 100%),linear-gradient(180deg,#000 0,#000 50%,transparent 100%);mask-image:linear-gradient(90deg,rgba(0,0,0,.75) 0,transparent 26%,transparent 74%,rgba(0,0,0,.75) 100%),linear-gradient(180deg,#000 0,#000 50%,transparent 100%)}
+@media (max-width:900px){
+  .hero-home{padding:32px 0 48px}
+  .hero-home h1{font-size:clamp(32px,8.6vw,46px);margin-bottom:18px}
+  .hero-home p.lede{text-align:center;margin:0 auto 26px}
+  .hero-home .hero-cta .btn{flex:1 1 200px;justify-content:center}
+  .hero-home .hh-eyebrow{font-size:10.5px;letter-spacing:.06em}
+  .hero-home .hero-media{margin-top:40px}
+  body.home::after{display:none}
+}
