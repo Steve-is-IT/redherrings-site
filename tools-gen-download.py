@@ -235,7 +235,7 @@ sha256sum -c SHA256SUMS.txt --ignore-missing</code></pre>
             f'Download {E(mac_rel["tag"])} for {"Apple silicon" if "arm64" in a else "Intel Mac"}{(" · " + mb(mac_rel["assets"].get(a))) if mac_rel["assets"].get(a) else ""}</a>'
             for a in mac_assets)
         shas = "".join(sha_block(mac_sums.get(a, ""), a) for a in mac_assets)
-        later = "Later versions are" if mac_rel is latest else f"{E(tag)} and later are"
+        later = "Later versions are"        # every release after the last Mac one, whichever is current
         gate = ('<p class="dl-signed">&#10003; Signed with a Developer ID certificate and notarized by Apple.</p>' if mac_notarized else
                 '<p class="dl-muted">Not yet notarized, so macOS warns on first launch. Control-click <code>RedHerrings</code> inside the folder and choose <strong>Open</strong>, then <strong>Open</strong> again. <a href="/help.html#gatekeeper">Still blocked on a newer Mac?</a></p>')
         mac_card = f'''
