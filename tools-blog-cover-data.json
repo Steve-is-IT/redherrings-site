@@ -1024,48 +1024,6 @@
    ]
   ]
  },
- "white-label-dfir-training-resell-cases": {
-  "title": "easy_usb_first_look.yaml",
-  "source": "built-in scenario header",
-  "lines": [
-   [
-    "",
-    "id: easy-usb-first-look"
-   ],
-   [
-    "",
-    "name: \"First Look: USB Device History\""
-   ],
-   [
-    "",
-    "version: \"1.0\""
-   ],
-   [
-    "",
-    "author: Red Herrings"
-   ],
-   [
-    "",
-    "difficulty: easy"
-   ],
-   [
-    "",
-    "category: first-look"
-   ],
-   [
-    "",
-    "estimated_minutes: 33"
-   ],
-   [
-    "",
-    "tags: [registry, usb, beginner, triage]"
-   ],
-   [
-    "",
-    "tools: [Registry Explorer, RegRipper, LECmd]"
-   ]
-  ]
- },
  "linux-login-forensics-last-lastb-lastlog-utmpdump": {
   "title": "wtmp",
   "source": "sample wtmp written for the post (documentation addresses), util-linux 2.39 last",

@@ -65,7 +65,6 @@ POSTS = {
     "soc-analyst-onboarding-hands-on-labs": "secops",
     "blue-team-ctf-analysts-cant-google": "secops",
     "air-gapped-forensics-training-no-cloud": "secops",
-    "white-label-dfir-training-resell-cases": "buying",
     "cyber-range-vs-generated-cases-cost": "buying",
     "digital-forensics-lab-platform-buyers-guide": "buying",
 }
