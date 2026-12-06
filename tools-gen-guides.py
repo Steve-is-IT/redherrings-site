@@ -72,7 +72,8 @@ def access(cid):
     if cid in TRIAL:
         return ("trial", "Trial")
     tier = s.get("tier")
-    return ("lic", tiers.tier_label(tier) if tier and tiers.known_tier(tier) else "Paid plan")
+    # tier: personal (the capstones) opens on every paid plan.
+    return ("lic", tiers.tier_label(tier) if tier and tier != "personal" and tiers.known_tier(tier) else "Paid plan")
 
 
 def access_tag(cid):
@@ -121,8 +122,7 @@ def trial_counts(ids):
 
 LEGEND = ('<p class="legend"><span class="acc acc-free">Free</span> runs on download with no key. '
           '<span class="acc acc-trial">Trial</span> opens with the 30-day trial key. '
-          '<span class="acc acc-lic">Paid plan</span> needs a license; a plan name such as '
-          '<span class="acc acc-lic">Department</span> means that plan or above.</p>')
+          '<span class="acc acc-lic">Paid plan</span> opens on every paid plan, Personal included.</p>')
 
 
 # ---------------------------------------------------------------- educators
@@ -311,7 +311,7 @@ def learner_main():
     ir_weeks, ir_table = weekly_plan(ir["steps"])
     f1, t1 = trial_counts([s["id"] for s in df["steps"]])
     f2, t2 = trial_counts([s["id"] for s in ir["steps"]])
-    caps = [s["id"] for s in (df["steps"][-1], ir["steps"][-1]) if access(s["id"])[0] == "lic" and INDEX[s["id"]].get("tier")]
+    caps = [s["id"] for s in (df["steps"][-1], ir["steps"][-1]) if access(s["id"])[0] == "lic" and access(s["id"])[1] != "Paid plan"]
     cap_note = (" Both capstones are " + " and ".join(sorted({access(c)[1] for c in caps})) +
                 "-plan cases; the Personal plan opens the rest.") if len(caps) == 2 else ""
     return f'''

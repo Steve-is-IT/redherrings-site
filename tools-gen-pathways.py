@@ -47,8 +47,9 @@ _TIER = {}  # case id -> required license tier, filled in main()
 
 
 def plan_needed(cid):
-    """The plan a step needs when the Personal plan can't open it (Expert and
-    Marquee cases are Department tier), else ""."""
+    """The plan a step needs when the Personal plan can't open it, else "".
+    Every paid plan opens every built-in case today (the Expert and Marquee
+    capstones carry tier: personal), so no step is marked."""
     tier = _TIER.get(cid)
     if tier and packs.tier_rank(tier) > packs.tier_rank("personal"):
         return tier.title()
@@ -60,8 +61,8 @@ def plan_tag(cid):
     return f'<span class="tag plan">{E(need)} plan</span>' if need else ""
 
 
-PLAN_NOTE = ("A step marked Department plan is an Expert or Marquee case: it opens on the Department plan "
-             "or above. The Personal plan opens every other step.")
+PLAN_NOTE = ("A step marked with a plan opens on that plan or above. Every paid plan opens every "
+             "other step, the capstones included.")
 
 
 def step_html(i, s):
@@ -129,7 +130,7 @@ def main():
     n_df = sum(1 for p in cat if p.get("discipline") != "incident-response")
     n_ir = len(cat) - n_df
     sections = "\n".join(discipline_html(d, cat) for d in DISC)
-    html_doc = TEMPLATE.format(sections=sections, n=len(cat), n_df=n_df, n_ir=n_ir, plan_note=E(PLAN_NOTE))
+    html_doc = TEMPLATE.format(sections=sections, n=len(cat), n_df=n_df, n_ir=n_ir, plan_note=E(PLAN_NOTE) if any(plan_needed(c) for c in _TIER) else "Every paid plan opens every step, the capstones included.")
     out = os.path.join(SITE, "pathways.html")
     with open(out, "w") as f:
         f.write(html_doc)
